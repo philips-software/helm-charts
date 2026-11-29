@@ -25,6 +25,8 @@ excluded-charts:
   - k8s-observability-monitoring
   - langfuse-bootstrap
   - loki-bootstrap
+  # Renders dip.io/v1alpha1 Postgres claims and requires environmentConfig.resourcePrefix.
+  - masterdata-datasource
   - mimir-bootstrap
   - otlp-gateway-bootstrap
   - tempo-bootstrap
