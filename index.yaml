@@ -4785,6 +4785,22 @@ entries:
     version: 0.0.2
   crossplane-functions:
   - apiVersion: v2
+    created: "2026-11-29T11:02:24.820030198Z"
+    description: A Helm chart for deploying Crossplane functions
+    digest: 45abfaf4ee752d67826bfe78563078b164bfefe83e010189788eb22ca1bf5c6e
+    keywords:
+    - crossplane
+    - aws
+    - providers
+    - irsa
+    maintainers:
+    - name: Philips Software
+    name: crossplane-functions
+    type: application
+    urls:
+    - https://github.com/philips-software/helm-charts/releases/download/crossplane-functions-0.0.25/crossplane-functions-0.0.25.tgz
+    version: 0.0.25
+  - apiVersion: v2
     created: "2026-11-25T11:07:51.12702187Z"
     description: A Helm chart for deploying Crossplane functions
     digest: 6aeede247a71447ef26620e4842ead88037226d39bacd4657cac22be260b8598
@@ -11945,4 +11961,4 @@ entries:
     urls:
     - https://github.com/philips-software/helm-charts/releases/download/zitadel-bootstrap-0.1.0/zitadel-bootstrap-0.1.0.tgz
     version: 0.1.0
-generated: "2026-11-28T23:03:55.991773451Z"
+generated: "2026-11-29T11:02:25.807457837Z"
