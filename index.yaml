@@ -6546,6 +6546,30 @@ entries:
     version: 0.1.0
   fluent-bit-out-hsdp:
   - apiVersion: v2
+    created: "2026-11-30T23:02:17.813591789Z"
+    dependencies:
+    - name: fluent-bit
+      repository: https://fluent.github.io/helm-charts
+      version: 0.58.4
+    description: Installs the Fluentbit HSP out plugin.
+    digest: 849688a5ed4185553bb045a5b0cefece5fe5b0b2097529ee92601a20e161b67b
+    home: https://github.com/philips-software/fluent-bit-out-hsdp
+    icon: https://fluentbit.io/images/logo.svg
+    keywords:
+    - logging
+    - fluent-bit
+    - fluentd
+    - hsdp
+    maintainers:
+    - email: andy.loafoe@gmail.com
+      name: loafoe
+    name: fluent-bit-out-hsdp
+    sources:
+    - https://github.com/philips-software/fluent-bit-out-hsdp/
+    urls:
+    - https://github.com/philips-software/helm-charts/releases/download/fluent-bit-out-hsdp-0.14.3/fluent-bit-out-hsdp-0.14.3.tgz
+    version: 0.14.3
+  - apiVersion: v2
     created: "2026-10-23T07:40:21.617937156Z"
     dependencies:
     - name: fluent-bit
@@ -10393,6 +10417,14 @@ entries:
     version: 0.8.0
   mimir-bootstrap:
   - apiVersion: v2
+    created: "2026-11-30T23:02:18.902023881Z"
+    description: A Helm chart for bootstrapping Mimir
+    digest: e406ee8f3e35202456890f1c52d81103af560f59d4c31f5ffc78b959a4e79329
+    name: mimir-bootstrap
+    urls:
+    - https://github.com/philips-software/helm-charts/releases/download/mimir-bootstrap-0.69.5/mimir-bootstrap-0.69.5.tgz
+    version: 0.69.5
+  - apiVersion: v2
     created: "2026-10-29T16:18:51.73000049Z"
     description: A Helm chart for bootstrapping Mimir
     digest: 948d1898b33f66bccd59fb075e23fb1f7805bcc93e8738ba8bd629d89f6f6205
@@ -11403,6 +11435,14 @@ entries:
     version: 0.43.0
   tempo-bootstrap:
   - apiVersion: v2
+    created: "2026-11-30T23:02:19.174607658Z"
+    description: A Helm chart for bootstrapping Tempo
+    digest: 93070f455490fb6b599990732e3a367677e1c49a2467f329c68c216d38b10975
+    name: tempo-bootstrap
+    urls:
+    - https://github.com/philips-software/helm-charts/releases/download/tempo-bootstrap-0.46.5/tempo-bootstrap-0.46.5.tgz
+    version: 0.46.5
+  - apiVersion: v2
     created: "2026-11-29T23:06:31.205488978Z"
     description: A Helm chart for bootstrapping Tempo
     digest: fea4d4cdc8523270ca3cd8eee878fe2d451e5ef0153c018995090c1e0a3cb5e9
@@ -12073,4 +12113,4 @@ entries:
     urls:
     - https://github.com/philips-software/helm-charts/releases/download/zitadel-bootstrap-0.1.0/zitadel-bootstrap-0.1.0.tgz
     version: 0.1.0
-generated: "2026-11-29T23:06:31.207424145Z"
+generated: "2026-11-30T23:02:19.175332702Z"
