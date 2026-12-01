@@ -6555,6 +6555,30 @@ entries:
     version: 0.1.0
   fluent-bit-out-hsdp:
   - apiVersion: v2
+    created: "2026-12-01T23:02:41.772251089Z"
+    dependencies:
+    - name: fluent-bit
+      repository: https://fluent.github.io/helm-charts
+      version: 0.59.0
+    description: Installs the Fluentbit HSP out plugin.
+    digest: 0b149809a86dba4b658446b075b0fbedaf664e9d23599fe4eb59e2754051625c
+    home: https://github.com/philips-software/fluent-bit-out-hsdp
+    icon: https://fluentbit.io/images/logo.svg
+    keywords:
+    - logging
+    - fluent-bit
+    - fluentd
+    - hsdp
+    maintainers:
+    - email: andy.loafoe@gmail.com
+      name: loafoe
+    name: fluent-bit-out-hsdp
+    sources:
+    - https://github.com/philips-software/fluent-bit-out-hsdp/
+    urls:
+    - https://github.com/philips-software/helm-charts/releases/download/fluent-bit-out-hsdp-0.14.4/fluent-bit-out-hsdp-0.14.4.tgz
+    version: 0.14.4
+  - apiVersion: v2
     created: "2026-11-30T23:02:17.813591789Z"
     dependencies:
     - name: fluent-bit
@@ -8862,6 +8886,23 @@ entries:
     - https://github.com/philips-software/helm-charts/releases/download/k8sgpt-bootstrap-0.1.0/k8sgpt-bootstrap-0.1.0.tgz
     version: 0.1.0
   langfuse-bootstrap:
+  - apiVersion: v2
+    created: "2026-12-01T23:02:42.394106738Z"
+    description: A Helm chart for bootstrapping Langfuse (LLM engineering platform)
+      with CNPG Postgres, self-managed Redis, and S3 (IRSA or static credentials)
+    digest: 211a257213daacf42e027fdd4e4ac324d82fb493ba6f0d04e8f7f4b5dbc948d3
+    keywords:
+    - langfuse
+    - llm
+    - observability
+    - clickhouse
+    - argocd
+    - bootstrap
+    name: langfuse-bootstrap
+    type: application
+    urls:
+    - https://github.com/philips-software/helm-charts/releases/download/langfuse-bootstrap-0.10.7/langfuse-bootstrap-0.10.7.tgz
+    version: 0.10.7
   - apiVersion: v2
     created: "2026-11-29T23:06:30.8208784Z"
     description: A Helm chart for bootstrapping Langfuse (LLM engineering platform)
@@ -11458,6 +11499,14 @@ entries:
     version: 0.43.0
   tempo-bootstrap:
   - apiVersion: v2
+    created: "2026-12-01T23:02:43.29589913Z"
+    description: A Helm chart for bootstrapping Tempo
+    digest: 02c8552107835a7b76536aa7d39e72b640d81686d6288aa8b16d6ba8cd20dc85
+    name: tempo-bootstrap
+    urls:
+    - https://github.com/philips-software/helm-charts/releases/download/tempo-bootstrap-0.46.6/tempo-bootstrap-0.46.6.tgz
+    version: 0.46.6
+  - apiVersion: v2
     created: "2026-11-30T23:02:19.174607658Z"
     description: A Helm chart for bootstrapping Tempo
     digest: 93070f455490fb6b599990732e3a367677e1c49a2467f329c68c216d38b10975
@@ -12136,4 +12185,4 @@ entries:
     urls:
     - https://github.com/philips-software/helm-charts/releases/download/zitadel-bootstrap-0.1.0/zitadel-bootstrap-0.1.0.tgz
     version: 0.1.0
-generated: "2026-12-01T21:14:01.077916643Z"
+generated: "2026-12-01T23:02:43.299093091Z"
