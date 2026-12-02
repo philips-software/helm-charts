@@ -5,9 +5,9 @@ description: |
   Creates EnvironmentConfig from a ConfigMap, deploys crossplane-compositions,
   and uses HelmApplication CRs to bootstrap platform components.
 type: application
-version: 2.3.2
+version: 2.3.3
 # renovate: datasource=github-tags depName=loafoe/crossplane-compositions
-appVersion: "0.0.59"
+appVersion: "0.0.60"
 keywords:
   - crossplane
   - common
