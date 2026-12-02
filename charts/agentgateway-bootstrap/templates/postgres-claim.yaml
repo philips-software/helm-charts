@@ -1,0 +1,63 @@
+{{- if and .Values.database.enabled (eq (.Values.database.provisioner | default "chart") "crossplane") }}
+apiVersion: dip.io/v1alpha1
+kind: Postgres
+metadata:
+  name: {{ include "agentgateway-bootstrap.postgresClusterName" . }}
+  namespace: {{ .Values.gateway.namespace | default "agentgateway-system" }}
+  labels:
+    {{- include "agentgateway-bootstrap.labels" . | nindent 4 }}
+  annotations:
+    argocd.argoproj.io/sync-wave: "1"
+spec:
+  crossplane:
+    compositionSelector:
+      matchLabels:
+        {{- toYaml (.Values.database.crossplane.compositionSelector.matchLabels | default (dict "provider" "cnpg")) | nindent 8 }}
+  parameters:
+    # identifier is set to the SAME name database.provisioner: "chart" would
+    # have used for its own Cluster - the app's -rw host assumption
+    # (<clusterName>-rw) stays valid either way, only the password-secret
+    # name/shape differs (see agentgateway-bootstrap.postgresPasswordSecretName).
+    identifier: {{ include "agentgateway-bootstrap.postgresClusterName" . }}
+    size: {{ .Values.database.crossplane.size | default "small" | quote }}
+    databaseName: {{ .Values.database.databaseName | default "agentgateway" | quote }}
+    masterUsername: {{ .Values.database.databaseName | default "agentgateway" | quote }}
+    allocatedStorage: {{ .Values.database.crossplane.allocatedStorage | default 5 }}
+    {{- if .Values.database.crossplane.storageClassName }}
+    storageClassName: {{ .Values.database.crossplane.storageClassName | quote }}
+    {{- end }}
+    {{- if .Values.database.crossplane.multiAz }}
+    multiAz: true
+    {{- end }}
+    {{- with .Values.database.crossplane.engineVersion }}
+    engineVersion: {{ . | quote }}
+    {{- end }}
+    {{- if .Values.database.crossplane.enableSnapshots }}
+    enableSnapshots: true
+    snapshotClassName: {{ .Values.database.crossplane.snapshotClassName | default "default" | quote }}
+    {{- end }}
+    {{- $root := . }}
+    {{- with .Values.database.crossplane.majorUpgrade }}
+    # Native CNPG major-version upgrade: imports from a different, still-
+    # running source (chart-mode Cluster or another claim) via
+    # bootstrap.initdb.import, pinned via ClusterImageCatalog rather than a
+    # literal image tag. See postgres-cnpg's majorUpgrade parameter.
+    majorUpgrade:
+      sourceHost: {{ .sourceHost | required "database.crossplane.majorUpgrade.sourceHost is required when majorUpgrade is set" | quote }}
+      {{- with .sourcePort }}
+      sourcePort: {{ . }}
+      {{- end }}
+      sourceUsername: {{ .sourceUsername | default ($root.Values.database.databaseName | default "agentgateway") | quote }}
+      sourcePasswordSecretRef:
+        name: {{ .sourcePasswordSecretRef.name | required "database.crossplane.majorUpgrade.sourcePasswordSecretRef.name is required when majorUpgrade is set" | quote }}
+        key: {{ .sourcePasswordSecretRef.key | default "password" | quote }}
+      {{- if hasKey . "schemaOnly" }}
+      schemaOnly: {{ .schemaOnly }}
+      {{- end }}
+      {{- if hasKey . "postImportResyncSequences" }}
+      postImportResyncSequences: {{ .postImportResyncSequences }}
+      {{- end }}
+    {{- end }}
+  writeConnectionSecretToRef:
+    name: {{ include "agentgateway-bootstrap.postgresPasswordSecretName" . }}
+{{- end }}

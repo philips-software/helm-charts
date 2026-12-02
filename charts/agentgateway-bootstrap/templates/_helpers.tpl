@@ -113,12 +113,22 @@ Cluster's -rw service.
 
 {{/*
 Name of the Secret the app reads DB_PASSWORD from. database.connectionOverride.secretName
-overrides it (e.g. a Crossplane claim's own connection Secret, matched with
-secretKey since that Secret doesn't use CNPG's own `password` key by
-coincidence - it is `password` too, but kept independently configurable).
+overrides it outright (e.g. pointing at a DIFFERENT, already-migrated
+claim's connection Secret during a cutover). Otherwise defaults based on
+database.provisioner: CNPG's own generated <clusterName>-app Secret for
+"chart" (the Cluster this chart renders directly), or the Postgres claim's
+own writeConnectionSecretToRef Secret (<clusterName>-connection) for
+"crossplane" - both happen to use key "password", kept independently
+configurable via connectionOverride.secretKey regardless.
 */}}
 {{- define "agentgateway-bootstrap.postgresPasswordSecretName" -}}
-{{- .Values.database.connectionOverride.secretName | default (printf "%s-app" (include "agentgateway-bootstrap.postgresClusterName" .)) -}}
+{{- if .Values.database.connectionOverride.secretName -}}
+{{- .Values.database.connectionOverride.secretName -}}
+{{- else if eq (.Values.database.provisioner | default "chart") "crossplane" -}}
+{{- printf "%s-connection" (include "agentgateway-bootstrap.postgresClusterName" .) -}}
+{{- else -}}
+{{- printf "%s-app" (include "agentgateway-bootstrap.postgresClusterName" .) -}}
+{{- end -}}
 {{- end }}
 
 {{- define "agentgateway-bootstrap.validateConfig" -}}

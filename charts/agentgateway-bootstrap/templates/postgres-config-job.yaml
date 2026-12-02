@@ -26,9 +26,15 @@ rules:
   - apiGroups: [""]
     resources: ["secrets"]
     verbs: ["get", "watch"]
+  {{- if eq (.Values.database.provisioner | default "chart") "crossplane" }}
+  - apiGroups: ["dip.io"]
+    resources: ["postgres"]
+    verbs: ["get", "watch"]
+  {{- else }}
   - apiGroups: ["postgresql.cnpg.io"]
     resources: ["clusters"]
     verbs: ["get", "watch"]
+  {{- end }}
   - apiGroups: ["agentgateway.dev"]
     resources: ["agentgatewayparameters"]
     # get is required too: `kubectl patch` fetches the current object before
@@ -107,12 +113,25 @@ spec:
             - name: PARAMS_NAME
               value: {{ printf "%s-params" .Values.gateway.name | quote }}
             - name: APP_SECRET_NAME
-              value: {{ printf "%s-app" (include "agentgateway-bootstrap.postgresClusterName" .) | quote }}
+              value: {{ include "agentgateway-bootstrap.postgresPasswordSecretName" . | quote }}
           command:
             - /bin/sh
             - -c
             - |
               set -eo pipefail
+              {{- if eq (.Values.database.provisioner | default "chart") "crossplane" }}
+              echo "Waiting for Postgres claim $CLUSTER_NAME to be ready..."
+              kubectl wait --for=jsonpath='{.status.conditions[?(@.type=="Ready")].status}'=True postgres.dip.io/"$CLUSTER_NAME" \
+                -n "$NAMESPACE" --timeout=300s
+
+              # Read the Crossplane claim's own connection Secret
+              # (writeConnectionSecretToRef) - it already carries a ready-to-use
+              # `url` key (postgresql://user:password@host:port/db?sslmode=...),
+              # no decode/reassembly needed unlike CNPG's own <cluster>-app Secret.
+              echo "Reading connection URL from $APP_SECRET_NAME..."
+              DATABASE_URL=$(kubectl get secret "$APP_SECRET_NAME" -n "$NAMESPACE" \
+                -o jsonpath='{.data.url}' | base64 -d)
+              {{- else }}
               echo "Waiting for CNPG cluster $CLUSTER_NAME to be ready..."
               kubectl wait --for=condition=Ready cluster.postgresql.cnpg.io/"$CLUSTER_NAME" \
                 -n "$NAMESPACE" --timeout=300s
@@ -125,6 +144,7 @@ spec:
               echo "Reading connection URI from $APP_SECRET_NAME..."
               DATABASE_URL=$(kubectl get secret "$APP_SECRET_NAME" -n "$NAMESPACE" \
                 -o jsonpath='{.data.uri}' | base64 -d)
+              {{- end }}
               if [ -z "$DATABASE_URL" ]; then
                 echo "ERROR: decoded database URL is empty" >&2
                 exit 1

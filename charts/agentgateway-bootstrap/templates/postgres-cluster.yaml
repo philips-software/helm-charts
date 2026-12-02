@@ -1,4 +1,4 @@
-{{- if .Values.database.enabled }}
+{{- if and .Values.database.enabled (eq (.Values.database.provisioner | default "chart") "chart") }}
 apiVersion: postgresql.cnpg.io/v1
 kind: Cluster
 metadata:

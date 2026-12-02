@@ -176,8 +176,32 @@ openrouter:
 # in kubernetes mode the postgres-config-job reads <clusterName>-app/`uri` and wires
 # it into AgentgatewayParameters.spec.rawConfig.database.url.
 database:
-  # Provision a CNPG Cluster for agentgateway's request-logging database.
+  # Provision a database for agentgateway's request-logging. See
+  # provisioner below for the two ways this chart can do that.
   enabled: true
+  # How database.enabled provisions the database:
+  # - "chart" (default): this chart renders a plain postgresql.cnpg.io
+  #   Cluster directly (postgres-cluster.yaml). No Crossplane dependency -
+  #   works on any cluster with just the CNPG operator installed.
+  # - "crossplane": this chart renders a dip.io Postgres claim instead
+  #   (postgres-claim.yaml), via the loafoe/crossplane-compositions
+  #   postgres-cnpg composition. Requires that composition's CRDs/
+  #   Composition already installed on the target cluster. Gets this
+  #   chart t-shirt sizing, restore-from-snapshot/backup, and - the reason
+  #   to pick this over "chart" - the composition's native
+  #   bootstrap.initdb.import-based majorUpgrade path for upgrading across
+  #   a PostgreSQL major version (see database.crossplane.majorUpgrade).
+  # Either way the underlying Cluster ends up named the same (identifier
+  # is pinned to match clusterName below) - but flipping this on an
+  # ALREADY-deployed release is not a safe in-place switch: both
+  # provisioners would then try to own a Cluster with the same name.
+  # Changing provisioner for an existing database means the same
+  # parallel-claim-then-cutover dance majorUpgrade itself uses (stand up
+  # the new provisioner's claim under a temporary identifier with
+  # majorUpgrade pointed at the old Cluster, validate, then point
+  # connectionOverride at it, then decommission the old one) - never a
+  # bare value flip.
+  provisioner: chart
   # Cluster resource name. Defaults to "<gateway.name>-db" if unset.
   clusterName: ""
   # Number of CNPG instances (1 = no HA, single replica; 2+ = HA with automatic
@@ -211,6 +235,40 @@ database:
     host: ""
     secretName: ""
     secretKey: "password"
+  # Only consulted when provisioner: "crossplane". storage/resources/instances/
+  # primaryUpdateMethod above are the "chart" provisioner's own knobs; the
+  # composition has its own equivalents here instead (t-shirt size instead
+  # of raw resource requests, multiAz instead of a bare instance count).
+  crossplane:
+    # Which Composition(s) to target. Default matches postgres-cnpg (CNPG,
+    # not AWS RDS/Aurora).
+    compositionSelector:
+      matchLabels:
+        provider: cnpg
+    # postgres-cnpg t-shirt size: xsmall, small, 2gi, medium, large.
+    size: small
+    # PostgreSQL major.minor (e.g. "19.0"). Empty = the composition's own
+    # default (currently 18.7).
+    engineVersion: ""
+    allocatedStorage: 5
+    # Leave empty to use the cluster's default StorageClass.
+    storageClassName: ""
+    # false = 2 instances, true = 3 (quorum for multi-AZ). Matches the
+    # "chart" provisioner's instances: 2 default at false.
+    multiAz: false
+    enableSnapshots: false
+    snapshotClassName: "default"
+    # Native CNPG major-version upgrade (see postgres-cnpg's majorUpgrade
+    # parameter): bootstraps this claim's Cluster by importing from a
+    # DIFFERENT, still-running source (e.g. this same chart's own "chart"-
+    # provisioner Cluster, mid-migration) via pg_dump/pg_restore, instead of
+    # starting empty. Unset (default) = plain empty bootstrap.
+    majorUpgrade: {}
+    # Example:
+    # majorUpgrade:
+    #   sourceHost: agentgateway-gw-db-rw.agentgateway.svc
+    #   sourcePasswordSecretRef:
+    #     name: agentgateway-gw-db-app
   storage:
     size: 5Gi
     # Leave empty to use the cluster's default StorageClass.

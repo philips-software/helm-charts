@@ -1,4 +1,4 @@
-{{- if and .Values.database.enabled .Values.database.backup.volumeSnapshot.enabled .Values.database.backup.volumeSnapshot.schedule }}
+{{- if and .Values.database.enabled (eq (.Values.database.provisioner | default "chart") "chart") .Values.database.backup.volumeSnapshot.enabled .Values.database.backup.volumeSnapshot.schedule }}
 apiVersion: postgresql.cnpg.io/v1
 kind: ScheduledBackup
 metadata:
