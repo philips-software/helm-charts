@@ -33,6 +33,24 @@
       enabled: false,
     },
     {
+      // A major bump here (e.g. 18.x -> 19.x) changes PostgreSQL's on-disk
+      // format: swapping this image on a running CNPG Cluster's
+      // ClusterImageCatalog is only safe within the same major version
+      // (streaming replication requires matching majors). A real major
+      // upgrade needs a deliberate migration (logical replication/import,
+      // or pg_upgrade), never an automated image-tag PR. Caused a live
+      // incident on dip-ce-k3s-eu (2026-12-01/02, PR #693) when an
+      // unreviewed major bump sat dormant in this one-shot-deployed chart
+      // and then crash-looped both CNPG replicas once finally deployed.
+      matchPackageNames: [
+        'ghcr.io/cloudnative-pg/postgresql',
+      ],
+      matchUpdateTypes: [
+        'major',
+      ],
+      enabled: false,
+    },
+    {
       matchPackageNames: [
         'ghcr.io/philips-forks/dex',
       ],
