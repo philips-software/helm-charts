@@ -3677,6 +3677,15 @@ entries:
     version: 0.2.0
   cloudnative-pg-operator:
   - apiVersion: v2
+    created: "2026-12-02T00:19:26.980701188Z"
+    description: A Helm chart for bootstrapping CloudNativePG operator with Kyverno
+      policies
+    digest: 0b85724ccfc988ce3dd3bd9760d2c84c74286dc2e2a978fe7e9f811b625af352
+    name: cloudnative-pg-operator
+    urls:
+    - https://github.com/philips-software/helm-charts/releases/download/cloudnative-pg-operator-0.14.7/cloudnative-pg-operator-0.14.7.tgz
+    version: 0.14.7
+  - apiVersion: v2
     created: "2026-12-01T21:13:57.653439878Z"
     description: A Helm chart for bootstrapping CloudNativePG operator with Kyverno
       policies
@@ -12239,4 +12248,4 @@ entries:
     urls:
     - https://github.com/philips-software/helm-charts/releases/download/zitadel-bootstrap-0.1.0/zitadel-bootstrap-0.1.0.tgz
     version: 0.1.0
-generated: "2026-12-01T23:04:38.546167275Z"
+generated: "2026-12-02T00:19:30.09478799Z"
