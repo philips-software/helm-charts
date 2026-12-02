@@ -2,6 +2,24 @@ apiVersion: v1
 entries:
   agentgateway-bootstrap:
   - apiVersion: v2
+    created: "2026-12-02T11:07:36.264346396Z"
+    description: A Helm chart for bootstrapping agentgateway with Amazon Bedrock LLM
+      support
+    digest: a56cc9a479aea4c50215ea95a8adf85028b0d05517eb1eda10c3734d617a3d48
+    keywords:
+    - agentgateway
+    - bedrock
+    - ai
+    - llm
+    - gateway-api
+    - argocd
+    - bootstrap
+    name: agentgateway-bootstrap
+    type: application
+    urls:
+    - https://github.com/philips-software/helm-charts/releases/download/agentgateway-bootstrap-0.12.9/agentgateway-bootstrap-0.12.9.tgz
+    version: 0.12.9
+  - apiVersion: v2
     created: "2026-12-02T11:04:56.734927242Z"
     description: A Helm chart for bootstrapping agentgateway with Amazon Bedrock LLM
       support
@@ -12284,4 +12302,4 @@ entries:
     urls:
     - https://github.com/philips-software/helm-charts/releases/download/zitadel-bootstrap-0.1.0/zitadel-bootstrap-0.1.0.tgz
     version: 0.1.0
-generated: "2026-12-02T11:05:01.58416669Z"
+generated: "2026-12-02T11:07:41.271033222Z"
