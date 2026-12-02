@@ -28,7 +28,7 @@ spec:
           config:
             adminAddr: "[::]:15000"
             database:
-              url: {{ printf "postgresql://%s:${DB_PASSWORD}@%s-rw:5432/%s" (.Values.database.databaseName | default "agentgateway") (include "agentgateway-bootstrap.postgresClusterName" .) (.Values.database.databaseName | default "agentgateway") | quote }}
+              url: {{ printf "postgresql://%s:${DB_PASSWORD}@%s:5432/%s" (.Values.database.databaseName | default "agentgateway") (include "agentgateway-bootstrap.postgresHost" .) (.Values.database.databaseName | default "agentgateway") | quote }}
             storage:
               mode: hybrid
             {{- if .Values.standaloneTracing.enabled }}
@@ -185,8 +185,8 @@ spec:
           - name: DB_PASSWORD
             valueFrom:
               secretKeyRef:
-                name: {{ printf "%s-app" (include "agentgateway-bootstrap.postgresClusterName" .) | quote }}
-                key: password
+                name: {{ include "agentgateway-bootstrap.postgresPasswordSecretName" . | quote }}
+                key: {{ .Values.database.connectionOverride.secretKey | default "password" | quote }}
           {{- if .Values.openrouter.enabled }}
           - name: OPENROUTER_API_KEY
             valueFrom:
@@ -216,7 +216,7 @@ spec:
             type: {{ .Values.standalone.service.type | default "ClusterIP" }}
         database:
           postgres:
-            url: {{ printf "postgresql://%s:${DB_PASSWORD}@%s-rw:5432/%s" (.Values.database.databaseName | default "agentgateway") (include "agentgateway-bootstrap.postgresClusterName" .) (.Values.database.databaseName | default "agentgateway") | quote }}
+            url: {{ printf "postgresql://%s:${DB_PASSWORD}@%s:5432/%s" (.Values.database.databaseName | default "agentgateway") (include "agentgateway-bootstrap.postgresHost" .) (.Values.database.databaseName | default "agentgateway") | quote }}
   destination:
     server: "https://kubernetes.default.svc"
     namespace: {{ .Values.gateway.namespace | default "agentgateway-system" }}

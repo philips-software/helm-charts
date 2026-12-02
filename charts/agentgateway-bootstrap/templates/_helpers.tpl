@@ -101,6 +101,26 @@ Name of the CNPG Cluster provisioned for LLM cost tracking.
 {{- .Values.database.clusterName | default (printf "%s-db" .Values.gateway.name) -}}
 {{- end }}
 
+{{/*
+Host the app connects to for its database. database.connectionOverride.host
+points it at a different Cluster/claim's -rw service (e.g. during a CNPG
+major-version upgrade cutover); empty (default) uses this chart's own
+Cluster's -rw service.
+*/}}
+{{- define "agentgateway-bootstrap.postgresHost" -}}
+{{- .Values.database.connectionOverride.host | default (printf "%s-rw" (include "agentgateway-bootstrap.postgresClusterName" .)) -}}
+{{- end }}
+
+{{/*
+Name of the Secret the app reads DB_PASSWORD from. database.connectionOverride.secretName
+overrides it (e.g. a Crossplane claim's own connection Secret, matched with
+secretKey since that Secret doesn't use CNPG's own `password` key by
+coincidence - it is `password` too, but kept independently configurable).
+*/}}
+{{- define "agentgateway-bootstrap.postgresPasswordSecretName" -}}
+{{- .Values.database.connectionOverride.secretName | default (printf "%s-app" (include "agentgateway-bootstrap.postgresClusterName" .)) -}}
+{{- end }}
+
 {{- define "agentgateway-bootstrap.validateConfig" -}}
 {{- if not .Values.argoProject }}
 {{- fail "argoProject is required and cannot be empty" }}

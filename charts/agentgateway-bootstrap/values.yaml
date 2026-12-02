@@ -199,6 +199,18 @@ database:
   # mechanism (e.g. the `kubectl cnpg` plugin, or delete the <clusterName>-app
   # Secret so the operator regenerates it and reconciles the role) - do not
   # hand-edit that Secret.
+  # Points the app's connection string/DB_PASSWORD at a DIFFERENT host/secret
+  # than the Cluster this chart itself provisions above - e.g. a Crossplane
+  # postgres-cnpg claim (its connection Secret already carries a full `url`-
+  # shaped set of keys: host/port/username/password/database/sslmode) stood
+  # up via its majorUpgrade parameter to migrate this database onto a new
+  # PostgreSQL major version. Empty (default) = no change, keeps reading from
+  # <clusterName>-rw / <clusterName>-app exactly as before. host/secretName
+  # are independent: set either or both.
+  connectionOverride:
+    host: ""
+    secretName: ""
+    secretKey: "password"
   storage:
     size: 5Gi
     # Leave empty to use the cluster's default StorageClass.
