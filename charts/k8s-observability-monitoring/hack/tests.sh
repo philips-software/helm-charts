@@ -153,4 +153,13 @@ check "cm: kubelet enabled stays computed"    'false'        '.clusterMetrics.ku
 check "ts: other service forwarded"           'false'        '.telemetryServices.kepler.deploy' -f $F
 check "ts: deploy default kept"               'false'        '.telemetryServices."node-exporter".deploy' -f $F
 nested_ok "features: passthrough fixture renders upstream" -f $F
+
+F=ci/destination-passthrough-values.yaml
+check_fail "validate: pod logs naming a customAlloyOnly destination" \
+  'podLogsViaLoki.destinations names "customOnly", which is a customAlloyOnly destination' \
+  -f $F --set 'podLogsViaLoki.destinations={customOnly}'
+check_fail "validate: cluster metrics naming a customAlloyOnly destination" \
+  'clusterMetrics.destinations names "customOnly", which is a customAlloyOnly destination' \
+  -f $F --set clusterMetrics.enabled=true --set 'clusterMetrics.destinations={customOnly}'
+check "validate: unreferenced customAlloyOnly destination is fine" 'false' '.destinations | has("customOnly")' -f $F
 summary

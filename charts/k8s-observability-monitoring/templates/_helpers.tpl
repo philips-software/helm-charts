@@ -314,6 +314,26 @@ Usage: {{ include "k8s-monitoring.validateCustomAlloyMemoryLimiter" . }}
 {{- end }}
 
 {{/*
+Fail when a feature's destinations list names a customAlloyOnly destination. Those are
+rendered only into the custom-alloy ConfigMap and never passed to the upstream chart, so
+upstream would only report a confusing "destination not found" (and hubbleFlowLogs'
+extraConfig would reference an exporter that doesn't exist).
+Usage: {{ include "k8s-monitoring.validateNoCustomAlloyOnlyRefs" . }}
+*/}}
+{{- define "k8s-monitoring.validateNoCustomAlloyOnlyRefs" -}}
+{{- $destinations := .Values.destinations | default dict -}}
+{{- range $feature := list "podLogsViaLoki" "applicationObservability" "autoInstrumentation" "prometheusOperatorObjects" "clusterMetrics" "hubbleFlowLogs" -}}
+  {{- $cfg := index $.Values $feature | default dict -}}
+  {{- range $name := $cfg.destinations | default list -}}
+    {{- $dest := index $destinations (toString $name) -}}
+    {{- if and $dest $dest.customAlloyOnly -}}
+      {{- fail (printf "%s.destinations names %q, which is a customAlloyOnly destination and is not passed to the upstream chart. Remove it from %s.destinations or drop customAlloyOnly from destinations.%s." $feature (toString $name) $feature (toString $name)) -}}
+    {{- end -}}
+  {{- end -}}
+{{- end -}}
+{{- end }}
+
+{{/*
 "true" when an upstream kubelet-family scrape (kubelet, kubeletResource, kubeletProbes, cadvisor)
 reaches the kubelet through the API server proxy (nodeAddressFormat: proxy). That path needs
 `get nodes/proxy`, which upstream's Alloy RBAC does not grant -- the scrapes fail with 403.
