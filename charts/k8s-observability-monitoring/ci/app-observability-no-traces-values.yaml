@@ -1,0 +1,24 @@
+# The incident case: Application Observability on, with no traces-capable
+# destination, made renderable by the upstream per-signal toggle
+# applicationObservability.traces.enabled: false (forwarded since 1.11.0).
+clusterName: test-cluster
+destinations:
+  gw:
+    type: otlp
+    url: https://gw.example.com
+    protocol: http
+    metrics: { enabled: true }
+    logs: { enabled: true }
+    traces: { enabled: false }
+applicationObservability:
+  enabled: true
+  collector: custom-alloy   # chart-managed: ignored, alloy-receiver is used
+  traces:
+    enabled: false
+podLogsViaLoki:
+  enabled: true
+  dropKubeProbe: true
+  extraLogProcessingStages: |
+    stage.static_labels {
+      values = { source = "ci" }
+    }

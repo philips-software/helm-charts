@@ -210,15 +210,20 @@ clusterMetrics:
   {{- end }}
 
 # Pod Logs via Loki
+# enabled/collector/extraLogProcessingStages are chart-managed; dropKubeProbe and
+# excludeNamespaces are bootstrap-only (they become chart stages). Every other key
+# is passed through to the upstream podLogsViaLoki feature.
 podLogsViaLoki:
   enabled: {{ .Values.podLogsViaLoki.enabled }}
   collector: alloy-logs
-  {{- if .Values.podLogsViaLoki.destinations }}
-  destinations: {{ toYaml .Values.podLogsViaLoki.destinations | nindent 4 }}
+  {{- with .Values.podLogsViaLoki.destinations }}
+  destinations: {{ toYaml . | nindent 4 }}
   {{- end }}
   {{- $hasDropKubeProbe := .Values.podLogsViaLoki.dropKubeProbe }}
   {{- $hasExcludeNamespaces := and .Values.podLogsViaLoki.excludeNamespaces (gt (len .Values.podLogsViaLoki.excludeNamespaces) 0) }}
-  {{- if or $hasDropKubeProbe $hasExcludeNamespaces }}
+  {{- $userStages := .Values.podLogsViaLoki.extraLogProcessingStages }}
+  {{- if or $hasDropKubeProbe $hasExcludeNamespaces $userStages }}
+  # The chart's own stages run first, then the user's extraLogProcessingStages.
   extraLogProcessingStages: |
     {{- if $hasDropKubeProbe }}
     stage.drop {
@@ -236,29 +241,43 @@ podLogsViaLoki:
     }
     {{- end }}
     {{- end }}
+    {{- with $userStages }}
+    {{- . | nindent 4 }}
+    {{- end }}
+  {{- end }}
+  {{- with omit .Values.podLogsViaLoki "enabled" "collector" "destinations" "dropKubeProbe" "excludeNamespaces" "extraLogProcessingStages" }}
+  {{- toYaml . | nindent 2 }}
   {{- end }}
 
 # Application Observability
+# enabled/collector are chart-managed; every other key (receivers, processors,
+# metrics, logs, traces, ...) is passed through to the upstream feature.
 applicationObservability:
   enabled: {{ .Values.applicationObservability.enabled }}
   {{- if .Values.applicationObservability.enabled }}
   collector: alloy-receiver
   {{- end }}
-  {{- if .Values.applicationObservability.destinations }}
-  destinations: {{ toYaml .Values.applicationObservability.destinations | nindent 4 }}
+  {{- with .Values.applicationObservability.destinations }}
+  destinations: {{ toYaml . | nindent 4 }}
   {{- end }}
-  {{- if .Values.applicationObservability.receivers }}
-  receivers:
-    {{- toYaml .Values.applicationObservability.receivers | nindent 4 }}
-  {{- end }}
-  {{- if .Values.applicationObservability.processors }}
+  {{- with .Values.applicationObservability.processors }}
   processors:
-    {{- toYaml .Values.applicationObservability.processors | nindent 4 }}
+    {{- toYaml . | nindent 4 }}
+  {{- end }}
+  {{- with omit .Values.applicationObservability "enabled" "collector" "destinations" "processors" }}
+  {{- toYaml . | nindent 2 }}
   {{- end }}
 
 # Auto-instrumentation
+# enabled is chart-managed; every other key is passed through to the upstream feature.
 autoInstrumentation:
   enabled: {{ .Values.autoInstrumentation.enabled }}
+  {{- with .Values.autoInstrumentation.destinations }}
+  destinations: {{ toYaml . | nindent 4 }}
+  {{- end }}
+  {{- with omit .Values.autoInstrumentation "enabled" "destinations" }}
+  {{- toYaml . | nindent 2 }}
+  {{- end }}
 
 # Telemetry Services
 telemetryServices:

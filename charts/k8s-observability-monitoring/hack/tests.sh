@@ -130,4 +130,15 @@ check "dest: no empty processors"          'false'            '.destinations.gw 
 check "dest: auth.audience not forwarded"  'false'            '.destinations.gw.auth | has("audience")' -f $F --set destinations.gw.auth.type=bearerToken --set destinations.gw.auth.audience=otlp-gateway
 nested_ok "dest: passthrough fixture renders upstream" -f $F
 
+# --- podLogsViaLoki / applicationObservability / autoInstrumentation --------------
+F=ci/app-observability-no-traces-values.yaml
+check "app-o11y: traces toggle forwarded"        'false'            '.applicationObservability.traces.enabled' -f $F
+check "app-o11y: collector stays chart-managed"  '"alloy-receiver"' '.applicationObservability.collector' -f $F
+check "pod-logs: bootstrap key not forwarded"    'false'            '.podLogsViaLoki | has("dropKubeProbe")' -f $F
+check "pod-logs: chart stages then user stages"  'true'             '.podLogsViaLoki.extraLogProcessingStages | test("(?s)kube-probe/.*static_labels")' -f $F
+check "pod-logs: no empty destinations"          'false'            '.podLogsViaLoki | has("destinations")' -f $F
+check "auto-instr: unknown key forwarded"        '"ci"'             '.autoInstrumentation.beyla.labels.source' -f $F --set-string autoInstrumentation.beyla.labels.source=ci
+check "auto-instr: no empty destinations"        'false'            '.autoInstrumentation | has("destinations")' -f $F
+nested_ok "app-o11y: incident config renders upstream" -f $F
+
 summary
