@@ -9,6 +9,58 @@
 - [Kyverno](https://kyverno.io/) with its CEL `PolicyException` CRD and the platform-admin write RBAC already granted when `kyverno.policyException.enabled: true` — this chart creates a `PolicyException`, not a `ClusterPolicy`.
 - A Vertical Pod Autoscaler installation when `customAlloy.enabled: true` and `customAlloy.vpa.enabled: true` (both default `true`).
 
+## Passing upstream values through
+
+This chart renders an Argo CD Application for the upstream
+[k8s-monitoring](https://github.com/grafana/k8s-monitoring-helm) chart. Since 1.11.0, the
+`destinations` entries and the feature blocks it models (`podLogsViaLoki`,
+`applicationObservability`, `autoInstrumentation`, `prometheusOperatorObjects`,
+`clusterMetrics`, `telemetryServices`) forward every key to upstream. Before 1.11.0 only an
+allowlist got through and everything else was dropped without a warning: for example
+`applicationObservability.traces.enabled: false` never reached upstream.
+
+Each key falls into one of three classes (each block's comment in `values.yaml` lists them):
+
+- **Chart-managed**: computed by this chart, and a value you set is ignored. Examples:
+  `<feature>.enabled`, the `collector` each feature runs on, a destination's `type` default.
+  Two of them merge with your value instead: `podLogsViaLoki.extraLogProcessingStages` (the
+  chart's stages first, then yours) and `prometheusOperatorObjects.serviceMonitors.labelExpressions`
+  (your list, then a kube-state-metrics exclusion).
+- **Bootstrap-only**: meaningful only to this chart, never forwarded. Examples:
+  `customAlloyOnly`, `insecure`/`insecureSkipVerify` on a destination,
+  `podLogsViaLoki.dropKubeProbe`/`excludeNamespaces`, the top-level
+  `prometheusOperatorObjects.allowArbitraryFileAccess`.
+- **Everything else** goes through verbatim. Empty defaults that exist only in this chart's
+  `values.yaml` (`destinations: []`, `processors: {}`, ...) are left out, so they never
+  shadow a non-empty upstream default.
+
+The `alloy-logs` collector is declared only when something uses it (`podLogsViaLoki`,
+`hubbleFlowLogs`, or its own `extraConfig`/`remoteConfig`), because upstream rejects a declared
+but unused collector. A feature whose `destinations` list names a `customAlloyOnly` destination
+fails the render, since that destination never reaches upstream.
+
+### Check a values file before upgrading
+
+Upstream runs its own validations only when Argo CD renders the nested Application, so a
+rejected value shows up as a `ComparisonError` after the upgrade. Render both stages locally
+first; this must pass before any `helm upgrade`:
+
+```bash
+charts/k8s-observability-monitoring/hack/render-nested.sh -f my-cluster-values.yaml
+```
+
+`hack/ci-check.sh` runs the chart's own checks (lint, `hack/tests.sh`, a nested render of
+every `ci/` fixture, and the fixtures upstream must reject).
+
+### Fix limitations in the chart
+
+If this chart can't express a configuration you need, change the chart (backwards compatible:
+existing values files must render the same). Never work around it from another layer, such
+as a deny-only network policy that blocks a destination. With Cilium, a deny-only
+`CiliumNetworkPolicy` switches the selected pods to default-deny egress (`enableDefaultDeny`
+defaults to true), which drops DNS, the API server and every other destination. That's how
+one cluster lost all its telemetry for a month.
+
 ## v1.0.0 Breaking Changes
 
 This chart now wraps [k8s-monitoring v4.x](https://github.com/grafana/k8s-monitoring-helm) which has significant changes:

@@ -18,6 +18,12 @@ chart:
 # insecureSkipVerify apply to both customAlloy and upstream, so a no-auth customAlloyOnly
 # destination can drop the flag and be used by the upstream collectors instead.
 #
+# Every other key of a destination is passed through to the upstream destination
+# (extraHeaders, metrics/logs/traces sub-settings, auth/tls/secret keys, ...).
+# Chart-managed: type (default otlp), auth.usernameKey/passwordKey defaults for basic auth,
+# tenantId (always a string), tls.insecure/insecureSkipVerify (derived from the flags below).
+# Bootstrap-only, never forwarded: customAlloyOnly, insecure, insecureSkipVerify, auth.audience.
+#
 # Example:
 #   destinations:
 #     otlpGateway:
@@ -68,7 +74,12 @@ spiffe:
       limits:
         memory: 32Mi
 
-# -- Prometheus Operator Objects (ServiceMonitors, PodMonitors, Probes)
+# -- Prometheus Operator Objects (ServiceMonitors, PodMonitors, Probes).
+# Unknown keys (probes, podMonitors, serviceMonitors.scrapeInterval, ...) are passed through to
+# the upstream feature. Chart-managed: enabled (false under customAlloy.replaceUpstreamCollector),
+# collector, serviceMonitors.labelExpressions (your list plus a kube-state-metrics exclusion),
+# serviceMonitors.allowArbitraryFileAccess (true when either flag is). Bootstrap-only: the
+# top-level allowArbitraryFileAccess.
 prometheusOperatorObjects:
   enabled: true
   # -- Destinations to send metrics. Empty = all metrics-capable destinations.
@@ -98,8 +109,11 @@ prometheusOperatorObjects:
 
 # -- Cluster metrics (kubelet, cadvisor, kube-state-metrics, control plane, ...) scraped by the
 # upstream alloy-metrics collector -- the replacement for customAlloy (see "Retiring customAlloy"
-# in the README). Keys other than the ones below (cadvisor, apiServer, kubeDNS, ...) are
-# passed through to upstream clusterMetrics verbatim when enabled.
+# in the README). Every other key (cadvisor, apiServer, kubeDNS, ...) is passed through to
+# upstream clusterMetrics verbatim when enabled; kubelet/kubeletResource are forwarded whole.
+# Chart-managed: enabled, collector, kubelet/kubeletResource.enabled (false under
+# customAlloy.kubelet.enabled), and kube-state-metrics.extraMetricProcessingRules (the chart's
+# relabel rules come first, then yours).
 # With nodeAddressFormat: proxy on kubelet/kubeletResource/kubeletProbes/cadvisor, the chart also grants
 # the alloy-metrics service account `get nodes/proxy` (upstream does not, so those scrapes would 403).
 clusterMetrics:
@@ -128,7 +142,10 @@ clusterMetrics:
   #       useDefaultAllowList: false   # full metric set, like customAlloy
   kube-state-metrics: {}
 
-# -- Pod logs collection via Loki format
+# -- Pod logs collection via Loki format.
+# Unknown keys are passed through to the upstream podLogsViaLoki feature. Chart-managed: enabled,
+# collector (alloy-logs), extraLogProcessingStages (the chart's stages from dropKubeProbe and
+# excludeNamespaces come first, then yours). Bootstrap-only: dropKubeProbe, excludeNamespaces.
 podLogsViaLoki:
   enabled: true
   destinations: []
@@ -156,7 +173,9 @@ hubbleFlowLogs:
   # under the gateway's gRPC receive limit (commonly 4 MB). 512 ~= 2.3 MB.
   batchMaxSize: 512
 
-# -- Application observability (OTLP receiver for traces, metrics, logs from apps)
+# -- Application observability (OTLP receiver for traces, metrics, logs from apps).
+# Unknown keys (receivers, metrics/logs/traces toggles, ...) are passed through to the upstream
+# feature. Chart-managed: enabled, collector (alloy-receiver).
 applicationObservability:
   enabled: false
   destinations: []
@@ -180,12 +199,16 @@ applicationObservability:
   #                       # the alloy-receiver container memory limit
   processors: {}
 
-# -- Auto-instrumentation for applications
+# -- Auto-instrumentation for applications.
+# Unknown keys (beyla, ...) are passed through to the upstream feature. Chart-managed: enabled.
 autoInstrumentation:
   enabled: false
   destinations: []
 
-# -- Telemetry services deployment flags
+# -- Telemetry services deployment flags.
+# Every key is passed through, including other services (e.g. kepler). Chart-managed:
+# kube-state-metrics.deploy and node-exporter.deploy (default false), and node-exporter's
+# priorityClassName/tolerations when daemonSetPriorityClassName/dedicatedNodeToleration set them.
 telemetryServices:
   kube-state-metrics:
     deploy: false

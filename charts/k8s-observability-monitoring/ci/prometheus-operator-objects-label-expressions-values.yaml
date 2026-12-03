@@ -1,4 +1,13 @@
 clusterName: test-cluster
+# upstream's pod logs feature (on by default) needs a logs-capable destination
+destinations:
+  gw:
+    type: otlp
+    url: https://gw.example.com
+    protocol: http
+    metrics: { enabled: true }
+    logs: { enabled: true }
+    traces: { enabled: false }
 customAlloy:
   enabled: true
   replaceUpstreamCollector: true

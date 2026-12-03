@@ -1,6 +1,6 @@
 # k8s-observability-monitoring
 
-![Version: 1.10.14](https://img.shields.io/badge/Version-1.10.14-informational?style=flat-square) ![AppVersion: 4.6.0](https://img.shields.io/badge/AppVersion-4.6.0-informational?style=flat-square)
+![Version: 1.11.0](https://img.shields.io/badge/Version-1.11.0-informational?style=flat-square) ![AppVersion: 4.6.2](https://img.shields.io/badge/AppVersion-4.6.2-informational?style=flat-square)
 
 Helm chart for k8s-observability-monitoring
 
@@ -8,6 +8,58 @@ Helm chart for k8s-observability-monitoring
 
 - [Kyverno](https://kyverno.io/) with its CEL `PolicyException` CRD and the platform-admin write RBAC already granted when `kyverno.policyException.enabled: true` — this chart creates a `PolicyException`, not a `ClusterPolicy`.
 - A Vertical Pod Autoscaler installation when `customAlloy.enabled: true` and `customAlloy.vpa.enabled: true` (both default `true`).
+
+## Passing upstream values through
+
+This chart renders an Argo CD Application for the upstream
+[k8s-monitoring](https://github.com/grafana/k8s-monitoring-helm) chart. Since 1.11.0, the
+`destinations` entries and the feature blocks it models (`podLogsViaLoki`,
+`applicationObservability`, `autoInstrumentation`, `prometheusOperatorObjects`,
+`clusterMetrics`, `telemetryServices`) forward every key to upstream. Before 1.11.0 only an
+allowlist got through and everything else was dropped without a warning: for example
+`applicationObservability.traces.enabled: false` never reached upstream.
+
+Each key falls into one of three classes (each block's comment in `values.yaml` lists them):
+
+- **Chart-managed**: computed by this chart, and a value you set is ignored. Examples:
+  `<feature>.enabled`, the `collector` each feature runs on, a destination's `type` default.
+  Two of them merge with your value instead: `podLogsViaLoki.extraLogProcessingStages` (the
+  chart's stages first, then yours) and `prometheusOperatorObjects.serviceMonitors.labelExpressions`
+  (your list, then a kube-state-metrics exclusion).
+- **Bootstrap-only**: meaningful only to this chart, never forwarded. Examples:
+  `customAlloyOnly`, `insecure`/`insecureSkipVerify` on a destination,
+  `podLogsViaLoki.dropKubeProbe`/`excludeNamespaces`, the top-level
+  `prometheusOperatorObjects.allowArbitraryFileAccess`.
+- **Everything else** goes through verbatim. Empty defaults that exist only in this chart's
+  `values.yaml` (`destinations: []`, `processors: {}`, ...) are left out, so they never
+  shadow a non-empty upstream default.
+
+The `alloy-logs` collector is declared only when something uses it (`podLogsViaLoki`,
+`hubbleFlowLogs`, or its own `extraConfig`/`remoteConfig`), because upstream rejects a declared
+but unused collector. A feature whose `destinations` list names a `customAlloyOnly` destination
+fails the render, since that destination never reaches upstream.
+
+### Check a values file before upgrading
+
+Upstream runs its own validations only when Argo CD renders the nested Application, so a
+rejected value shows up as a `ComparisonError` after the upgrade. Render both stages locally
+first; this must pass before any `helm upgrade`:
+
+```bash
+charts/k8s-observability-monitoring/hack/render-nested.sh -f my-cluster-values.yaml
+```
+
+`hack/ci-check.sh` runs the chart's own checks (lint, `hack/tests.sh`, a nested render of
+every `ci/` fixture, and the fixtures upstream must reject).
+
+### Fix limitations in the chart
+
+If this chart can't express a configuration you need, change the chart (backwards compatible:
+existing values files must render the same). Never work around it from another layer, such
+as a deny-only network policy that blocks a destination. With Cilium, a deny-only
+`CiliumNetworkPolicy` switches the selected pods to default-deny egress (`enableDefaultDeny`
+defaults to true), which drops DNS, the API server and every other destination. That's how
+one cluster lost all its telemetry for a month.
 
 ## v1.0.0 Breaking Changes
 
@@ -358,11 +410,11 @@ node memory.
 | Key | Type | Default | Description |
 |-----|------|---------|-------------|
 | alloyOperator | object | `{"crds":{"deployAlloyCRD":true,"deployPodLogsCRD":false}}` | The Alloy Operator's CRDs (passed through to the alloy-operator subchart verbatim). Default matches upstream: deploy the Alloy CRD, skip the PodLogs CRD. Set deployAlloyCRD: false on clusters where an Argo CD AppProject scopes this release's clusterResourceWhitelist to RBAC only (no CustomResourceDefinition) and the CRD is already installed out-of-band (e.g. by a cluster-wide bootstrap project) -- otherwise every sync is rejected with "resource apiextensions.k8s.io:CustomResourceDefinition is not permitted in project ...". |
-| applicationObservability | object | `{"destinations":[],"enabled":false,"processors":{},"receivers":{"otlp":{"grpc":{"enabled":true,"port":4317},"http":{"enabled":true,"port":4318}}}}` | Application observability (OTLP receiver for traces, metrics, logs from apps) |
+| applicationObservability | object | `{"destinations":[],"enabled":false,"processors":{},"receivers":{"otlp":{"grpc":{"enabled":true,"port":4317},"http":{"enabled":true,"port":4318}}}}` | Application observability (OTLP receiver for traces, metrics, logs from apps). Unknown keys (receivers, metrics/logs/traces toggles, ...) are passed through to the upstream feature. Chart-managed: enabled, collector (alloy-receiver). |
 | applicationObservability.processors | object | `{}` | Processor settings passed through verbatim to the upstream applicationObservability feature (see its values for the full list). E.g. a memory limiter right after the OTLP receiver of alloy-receiver, which pushes back on senders with a retryable error instead of letting the collector OOM:   processors:     memoryLimiter:       enabled: true       checkInterval: 1s       limit: 400MiB   # upstream only supports an absolute limit; keep it below                       # the alloy-receiver container memory limit |
-| autoInstrumentation | object | `{"destinations":[],"enabled":false}` | Auto-instrumentation for applications |
+| autoInstrumentation | object | `{"destinations":[],"enabled":false}` | Auto-instrumentation for applications. Unknown keys (beyla, ...) are passed through to the upstream feature. Chart-managed: enabled. |
 | chart | object | `{"version":""}` | Override the upstream chart version (defaults to appVersion in Chart.yaml) |
-| clusterMetrics | object | `{"destinations":[],"enabled":false,"kube-state-metrics":{},"kubelet":{"enabled":true,"metricsTuning":{"useDefaultAllowList":true},"nodeAddressFormat":"direct"},"kubeletResource":{"enabled":true,"nodeAddressFormat":"direct"}}` | Cluster metrics (kubelet, cadvisor, kube-state-metrics, control plane, ...) scraped by the upstream alloy-metrics collector -- the replacement for customAlloy (see "Retiring customAlloy" in the README). Keys other than the ones below (cadvisor, apiServer, kubeDNS, ...) are passed through to upstream clusterMetrics verbatim when enabled. With nodeAddressFormat: proxy on kubelet/kubeletResource/kubeletProbes/cadvisor, the chart also grants the alloy-metrics service account `get nodes/proxy` (upstream does not, so those scrapes would 403). |
+| clusterMetrics | object | `{"destinations":[],"enabled":false,"kube-state-metrics":{},"kubelet":{"enabled":true,"metricsTuning":{"useDefaultAllowList":true},"nodeAddressFormat":"direct"},"kubeletResource":{"enabled":true,"nodeAddressFormat":"direct"}}` | Cluster metrics (kubelet, cadvisor, kube-state-metrics, control plane, ...) scraped by the upstream alloy-metrics collector -- the replacement for customAlloy (see "Retiring customAlloy" in the README). Every other key (cadvisor, apiServer, kubeDNS, ...) is passed through to upstream clusterMetrics verbatim when enabled; kubelet/kubeletResource are forwarded whole. Chart-managed: enabled, collector, kubelet/kubeletResource.enabled (false under customAlloy.kubelet.enabled), and kube-state-metrics.extraMetricProcessingRules (the chart's relabel rules come first, then yours). With nodeAddressFormat: proxy on kubelet/kubeletResource/kubeletProbes/cadvisor, the chart also grants the alloy-metrics service account `get nodes/proxy` (upstream does not, so those scrapes would 403). |
 | clusterMetrics.kube-state-metrics | object | `{}` | Upstream kube-state-metrics scrape settings, passed through (namespace, labelMatchers, metricsTuning, extraMetricProcessingRules, ...). The chart always prepends two relabel rules that rename KSM's webhook `service_name`/`service_namespace` labels to `webhook_service_*`: left alone, upstream's OTLP destination copies them onto the scrape's resource and every KSM series gets a garbage job label (e.g. `kyverno/vpa-webhook`). The upstream default allow list drops those series anyway; the rules matter once useDefaultAllowList is false. Requires telemetryServices.kube-state-metrics.deploy, or pointing at an existing instance:   kube-state-metrics:     namespace: prometheus          # e.g. kube-prometheus-stack's kube-state-metrics     labelMatchers:       app.kubernetes.io/name: kube-state-metrics     metricsTuning:       useDefaultAllowList: false   # full metric set, like customAlloy |
 | clusterName | string | `""` | Cluster name for telemetry labeling. Must be set to a non-empty value at install time. |
 | collectorCommon | object | `{"alloy":{"alloy":{"resources":{"limits":{"memory":"1Gi"},"requests":{"cpu":"100m","memory":"512Mi"}}},"controller":{"affinity":{"nodeAffinity":{"requiredDuringSchedulingIgnoredDuringExecution":{"nodeSelectorTerms":[{"matchExpressions":[{"key":"eks.amazonaws.com/compute-type","operator":"NotIn","values":["fargate"]}]}]}}},"autoscaling":{"vertical":{"enabled":false,"resourcePolicy":{"containerPolicies":[{"containerName":"alloy","controlledResources":["memory"],"maxAllowed":{"memory":"4Gi"},"minAllowed":{"memory":"256Mi"}}]},"updatePolicy":{"updateMode":"Auto"}}}}}}` | Common collector settings (applies to all Alloy instances managed by operator). NOTE: collectorCommon.alloy is merged at the *top level* of each Alloy custom resource's spec (siblings: alloy, controller, ...) -- see grafana/k8s-monitoring-helm collector.alloy.values. That means resources must be nested under an inner `alloy:` key (collectorCommon.alloy.alloy.resources), not collectorCommon.alloy.resources directly, or they silently land on an unknown top-level field and are dropped -- each managed collector then falls back to its preset's resources instead. |
@@ -386,26 +438,26 @@ node memory.
 | customAlloy.vpa | object | `{"enabled":true,"maxAllowed":{"memory":"2Gi"},"minAllowed":{"memory":"512Mi"},"updateMode":"InPlaceOrRecreate"}` | VerticalPodAutoscaler for customAlloy. Enabled by default: clustering deployments outgrow the static requests under real metric volume and OOMKill at fixed limits. VPA (memory-only) right-sizes them within min/maxAllowed. maxAllowed is deliberately capped well below the admission controller's old 8Gi ceiling: a single stale/transient memory peak (e.g. a WAL or ingest burst) could otherwise drive the recommender target -- and thus the live request/limit -- up to that ceiling and keep it there long after the spike passed, even though steady-state usage is under 1Gi. 2Gi still leaves headroom above observed usage for genuine growth before it needs revisiting. |
 | daemonSetPriorityClassName | string | `"system-node-critical"` | PriorityClass for the per-node DaemonSets this chart deploys: alloy-logs, and node-exporter when telemetryServices.node-exporter.deploy is true. Defaults to the built-in system-node-critical, matching the platform's own per-node agents (fluent-bit, kps-node-exporter, spire-agent, cilium): a DaemonSet pod with the default priority 0 can't preempt anything, so on a full node (e.g. a fresh Karpenter node packed before the DaemonSet pod lands) it stays Pending and that node's logs are silently never collected. A per-collector collectors.alloy-logs.controller.priorityClassName still takes precedence. Set to "" to leave the pods at the cluster default priority. |
 | dedicatedNodeToleration | object | `{"effect":"NoSchedule","enabled":true,"key":"cilium.hsp.philips.com/dedicated","operator":"Exists","value":""}` | Toleration for the platform's "dedicated node" taint key (e.g. the kafka/tempo-kafka dedicated nodes created by mimir-bootstrap/tempo-bootstrap's kafkaNodePool), so the DaemonSets this chart deploys -- alloy-logs for node logs, and node-exporter for host metrics when enabled -- still land on those nodes. Defaults to operator: Exists (no value match) since different bootstrap charts taint their dedicated nodes with different values under the same key (mimir-bootstrap: "kafka", tempo-bootstrap: "tempo-kafka") -- matching on the key alone covers all of them, including any added in the future, without further chart changes. Set operator: Equal and value: <taint-value> to match one value only. |
-| destinations | object | `{}` | OTLP destinations where telemetry data will be sent. Each destination is a map entry with the destination name as key. See: https://github.com/grafana/k8s-monitoring-helm/blob/main/charts/k8s-monitoring/docs/destinations/README.md  Set customAlloyOnly: true to exclude a destination from the upstream k8s-monitoring chart (it will only be used by customAlloy). tenantId (X-Scope-OrgID), insecure and insecureSkipVerify apply to both customAlloy and upstream, so a no-auth customAlloyOnly destination can drop the flag and be used by the upstream collectors instead.  Example:   destinations:     otlpGateway:       type: otlp       url: "https://otlp-gateway.example.com/otlp"       protocol: http       auth:         type: basic         usernameKey: "username"         passwordKey: "apiKey"       secret:         create: false         name: "otlp-gateway-creds"       metrics:         enabled: true       logs:         enabled: true       traces:         enabled: true       processors:         batch:           enabled: true           size: 2000       sendingQueue:         enabled: true         queueSize: 100 |
+| destinations | object | `{}` | OTLP destinations where telemetry data will be sent. Each destination is a map entry with the destination name as key. See: https://github.com/grafana/k8s-monitoring-helm/blob/main/charts/k8s-monitoring/docs/destinations/README.md  Set customAlloyOnly: true to exclude a destination from the upstream k8s-monitoring chart (it will only be used by customAlloy). tenantId (X-Scope-OrgID), insecure and insecureSkipVerify apply to both customAlloy and upstream, so a no-auth customAlloyOnly destination can drop the flag and be used by the upstream collectors instead.  Every other key of a destination is passed through to the upstream destination (extraHeaders, metrics/logs/traces sub-settings, auth/tls/secret keys, ...). Chart-managed: type (default otlp), auth.usernameKey/passwordKey defaults for basic auth, tenantId (always a string), tls.insecure/insecureSkipVerify (derived from the flags below). Bootstrap-only, never forwarded: customAlloyOnly, insecure, insecureSkipVerify, auth.audience.  Example:   destinations:     otlpGateway:       type: otlp       url: "https://otlp-gateway.example.com/otlp"       protocol: http       auth:         type: basic         usernameKey: "username"         passwordKey: "apiKey"       secret:         create: false         name: "otlp-gateway-creds"       metrics:         enabled: true       logs:         enabled: true       traces:         enabled: true       processors:         batch:           enabled: true           size: 2000       sendingQueue:         enabled: true         queueSize: 100 |
 | hubbleFlowLogs | object | `{"batchMaxSize":512,"destinations":[],"enabled":false,"exportFilePath":"/var/run/cilium/hubble/events.log"}` | Cilium Hubble L7 flow/access logs collection. Tails Cilium's flow export file on each node (via the alloy-logs DaemonSet) and ships it to a destination as OTLP logs. The chart does NOT configure Cilium: the operator must enable hubble.export on the Cilium side (file path below + allowlist event_type 129). Requires alloy-logs to have SPIFFE auth if a target destination uses bearerToken auth: add "alloy-logs" to spiffe.collectors. |
 | hubbleFlowLogs.batchMaxSize | int | `512` | Max OTLP batch size for flows. Hubble flow JSON is large (~4.5 KB/flow); keep batches under the gateway's gRPC receive limit (commonly 4 MB). 512 ~= 2.3 MB. |
 | hubbleFlowLogs.destinations | list | `[]` | Destinations to ship flows to. Empty = reuse the destinations resolved for podLogsViaLoki. |
 | hubbleFlowLogs.exportFilePath | string | `"/var/run/cilium/hubble/events.log"` | Cilium hubble-export-file-path. The chart mounts this file's parent dir read-only, creating it on the node if missing so alloy-logs never waits for Cilium to write its first flow. The file is tailed from its end whenever alloy-logs has no stored position (a new pod), so a rollout does not replay the whole file; flows written while a pod is replaced are not shipped. |
 | kyverno | object | `{"policyException":{"enabled":false,"policyName":"enforce-baseline-pod-security-profile","ruleNames":["enforce-baseline-profile"]}}` | Kyverno PolicyException configuration |
-| podLogsViaLoki | object | `{"destinations":[],"dropKubeProbe":false,"enabled":true,"excludeNamespaces":[]}` | Pod logs collection via Loki format |
+| podLogsViaLoki | object | `{"destinations":[],"dropKubeProbe":false,"enabled":true,"excludeNamespaces":[]}` | Pod logs collection via Loki format. Unknown keys are passed through to the upstream podLogsViaLoki feature. Chart-managed: enabled, collector (alloy-logs), extraLogProcessingStages (the chart's stages from dropKubeProbe and excludeNamespaces come first, then yours). Bootstrap-only: dropKubeProbe, excludeNamespaces. |
 | podLogsViaLoki.dropKubeProbe | bool | `false` | Drop kube-probe logs (liveness/readiness probe requests). |
 | podLogsViaLoki.excludeNamespaces | list | `[]` | Namespaces to exclude from log collection. |
 | project | object | `{"name":"default"}` | ArgoCD project name for the k8s-monitoring Application |
-| prometheusOperatorObjects | object | `{"allowArbitraryFileAccess":true,"destinations":[],"enabled":true,"serviceMonitors":{"extraDiscoveryRules":"","extraMetricProcessingRules":"","labelExpressions":[],"metricsTuning":{"excludeMetrics":[]}}}` | Prometheus Operator Objects (ServiceMonitors, PodMonitors, Probes) |
+| prometheusOperatorObjects | object | `{"allowArbitraryFileAccess":true,"destinations":[],"enabled":true,"serviceMonitors":{"extraDiscoveryRules":"","extraMetricProcessingRules":"","labelExpressions":[],"metricsTuning":{"excludeMetrics":[]}}}` | Prometheus Operator Objects (ServiceMonitors, PodMonitors, Probes). Unknown keys (probes, podMonitors, serviceMonitors.scrapeInterval, ...) are passed through to the upstream feature. Chart-managed: enabled (false under customAlloy.replaceUpstreamCollector), collector, serviceMonitors.labelExpressions (your list plus a kube-state-metrics exclusion), serviceMonitors.allowArbitraryFileAccess (true when either flag is). Bootstrap-only: the top-level allowArbitraryFileAccess. |
 | prometheusOperatorObjects.destinations | list | `[]` | Destinations to send metrics. Empty = all metrics-capable destinations. |
 | prometheusOperatorObjects.serviceMonitors.extraDiscoveryRules | string | `""` | Extra discovery rules for ServiceMonitors (Alloy relabel config syntax). |
 | prometheusOperatorObjects.serviceMonitors.extraMetricProcessingRules | string | `""` | Extra metric processing rules (Alloy relabel config syntax). |
 | prometheusOperatorObjects.serviceMonitors.labelExpressions | list | `[]` | Label expressions to filter which ServiceMonitors to scrape. |
 | prometheusOperatorObjects.serviceMonitors.metricsTuning | object | `{"excludeMetrics":[]}` | Metrics tuning to filter metrics. |
 | prometheusOperatorObjects.serviceMonitors.metricsTuning.excludeMetrics | list | `[]` | Metrics to exclude. Can use regular expressions. Example: ["apiserver_request_duration_seconds_bucket"] |
-| spiffe | object | `{"audience":"","collectors":[],"enabled":false,"helper":{"image":"ghcr.io/spiffe/spiffe-helper:0.12.3","resources":{"limits":{"memory":"32Mi"},"requests":{"cpu":"1m","memory":"16Mi"}}},"jwtPath":"/var/run/secrets/spiffe/jwt/token","trustDomain":""}` | SPIFFE authentication configuration When enabled, adds spiffe-helper sidecar to customAlloy for JWT token refresh. For destinations using SPIFFE, set auth.type: bearerToken with bearerTokenFile. |
+| spiffe | object | `{"audience":"","collectors":[],"enabled":false,"helper":{"image":"ghcr.io/spiffe/spiffe-helper:0.12.4","resources":{"limits":{"memory":"32Mi"},"requests":{"cpu":"1m","memory":"16Mi"}}},"jwtPath":"/var/run/secrets/spiffe/jwt/token","trustDomain":""}` | SPIFFE authentication configuration When enabled, adds spiffe-helper sidecar to customAlloy for JWT token refresh. For destinations using SPIFFE, set auth.type: bearerToken with bearerTokenFile. |
 | spiffe.collectors | list | `[]` | Upstream collectors that should receive the spiffe-helper sidecar so they can authenticate to SPIFFE (bearerToken) destinations. Valid values: alloy-logs, alloy-receiver, alloy-metrics. Replaces the manual collectorCommon sidecar injection. |
-| telemetryServices | object | `{"kube-state-metrics":{"deploy":false},"node-exporter":{"deploy":false}}` | Telemetry services deployment flags |
+| telemetryServices | object | `{"kube-state-metrics":{"deploy":false},"node-exporter":{"deploy":false}}` | Telemetry services deployment flags. Every key is passed through, including other services (e.g. kepler). Chart-managed: kube-state-metrics.deploy and node-exporter.deploy (default false), and node-exporter's priorityClassName/tolerations when daemonSetPriorityClassName/dedicatedNodeToleration set them. |
 
 ----------------------------------------------
 Autogenerated from chart metadata using [helm-docs v1.14.2](https://github.com/norwoodj/helm-docs/releases/v1.14.2)
