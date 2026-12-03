@@ -69,9 +69,12 @@ collectors:
   {{- /* Declared only when something uses it, mirroring upstream's own rule (used by a
          feature, has extraConfig, or remoteConfig.enabled): upstream refuses to render a
          declared collector nothing uses, so turning pod logs off must not break the render.
-         Hubble flows count, they ride on alloy-logs' extraConfig. */}}
+         Hubble flows count, they ride on alloy-logs' extraConfig. Upstream merges
+         collectorCommon.alloy into every collector before checking, so extraConfig or
+         remoteConfig set there counts too. */}}
   {{- $alloyLogsOverride := index .Values.collectors "alloy-logs" | default dict }}
-  {{- $needsLogsCollector := or .Values.podLogsViaLoki.enabled .Values.hubbleFlowLogs.enabled (dig "extraConfig" "" $alloyLogsOverride) (dig "remoteConfig" "enabled" false $alloyLogsOverride) }}
+  {{- $alloyCommon := dig "alloy" dict (.Values.collectorCommon | default dict) }}
+  {{- $needsLogsCollector := or .Values.podLogsViaLoki.enabled .Values.hubbleFlowLogs.enabled (dig "extraConfig" "" $alloyLogsOverride) (dig "remoteConfig" "enabled" false $alloyLogsOverride) (dig "extraConfig" "" $alloyCommon) (dig "remoteConfig" "enabled" false $alloyCommon) }}
   {{- if $needsLogsCollector }}
   alloy-logs:
     presets: [small, filesystem-log-reader, daemonset]
