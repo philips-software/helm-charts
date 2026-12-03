@@ -1,0 +1,109 @@
+#!/usr/bin/env bash
+# Assertions on the bootstrap chart's rendered k8s-monitoring valuesObject, plus
+# real upstream renders (hack/render-nested.sh). Run: bash hack/tests.sh
+set -uo pipefail
+CHART_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+cd "$CHART_DIR"
+# shellcheck source=lib.sh
+source "$CHART_DIR/hack/lib.sh"
+
+tmp="$(mktemp -d)"
+trap 'rm -rf "$tmp"' EXIT
+PASSED=0
+FAILED=0
+
+pass() { PASSED=$((PASSED + 1)); echo "PASS $1"; }
+fail() { FAILED=$((FAILED + 1)); echo "FAIL $1"; [[ -n "${2:-}" ]] && printf '     %s\n' "$2"; return 0; }
+
+# check <name> <expected-json> <yq-expr> [helm-args...]
+# Renders this chart and compares `yq -o=json -I=0 <expr>` on the valuesObject.
+check() {
+  local name="$1" expected="$2" expr="$3"
+  shift 3
+  if ! render_bootstrap "$CHART_DIR" "$tmp/render.yaml" "$@" 2> "$tmp/render.err"; then
+    fail "$name" "render failed: $(tail -n 3 "$tmp/render.err" | tr '\n' ' ')"
+    return
+  fi
+  values_object "$tmp/render.yaml" "$tmp/values-object.yaml"
+  local got
+  got="$(yq -o=json -I=0 "$expr" "$tmp/values-object.yaml" 2>&1)"
+  if [[ "$got" == "$expected" ]]; then pass "$name"; else fail "$name" "expected $expected, got $got"; fi
+}
+
+# check_fail <name> <substring> [helm-args...]
+# This chart's own render must fail with an error containing <substring>.
+check_fail() {
+  local name="$1" substring="$2"
+  shift 2
+  if render_bootstrap "$CHART_DIR" "$tmp/render.yaml" "$@" 2> "$tmp/render.err"; then
+    fail "$name" "rendered successfully, expected an error containing: $substring"
+  elif grep -qF -- "$substring" "$tmp/render.err"; then
+    pass "$name"
+  else
+    fail "$name" "error did not contain '$substring': $(tail -n 3 "$tmp/render.err" | tr '\n' ' ')"
+  fi
+}
+
+# nested_ok <name> [helm-args...]   -- the upstream chart must render too
+nested_ok() {
+  local name="$1"
+  shift
+  if "$CHART_DIR/hack/render-nested.sh" "$@" > "$tmp/nested.out" 2> "$tmp/nested.err"; then
+    pass "$name"
+  else
+    fail "$name" "$(tail -n 5 "$tmp/nested.err" | tr '\n' ' ')"
+  fi
+}
+
+# nested_fail <name> <substring> [helm-args...]   -- the upstream chart must reject it
+nested_fail() {
+  local name="$1" substring="$2"
+  shift 2
+  if "$CHART_DIR/hack/render-nested.sh" "$@" > "$tmp/nested.out" 2> "$tmp/nested.err"; then
+    fail "$name" "rendered successfully, expected upstream to reject it with: $substring"
+  elif grep -qF -- "$substring" "$tmp/nested.err"; then
+    pass "$name"
+  else
+    fail "$name" "error did not contain '$substring': $(tail -n 5 "$tmp/nested.err" | tr '\n' ' ')"
+  fi
+}
+
+# compat_self_test: compat-check.sh finds no diff against an identical chart, and
+# does find one against a copy whose alloy-logs presets were changed.
+compat_self_test() {
+  if "$CHART_DIR/hack/compat-check.sh" "$CHART_DIR" > "$tmp/compat.out" 2>&1; then
+    pass "harness: compat-check finds no diff against an identical chart"
+  else
+    fail "harness: compat-check finds no diff against an identical chart" "$(grep -v '^OK' "$tmp/compat.out" | head -n 5 | tr '\n' ' ')"
+  fi
+  mkdir -p "$tmp/mutated"
+  cp -R "$CHART_DIR/." "$tmp/mutated/chart"
+  local tpl="$tmp/mutated/chart/config/k8s-monitoring-values.yaml.tpl"
+  sed 's/presets: \[small, filesystem-log-reader, daemonset\]/presets: [medium, filesystem-log-reader, daemonset]/' "$tpl" > "$tpl.new"
+  if cmp -s "$tpl" "$tpl.new"; then
+    fail "harness: compat-check detects a changed template" "mutation did not apply"
+    return
+  fi
+  mv "$tpl.new" "$tpl"
+  if "$CHART_DIR/hack/compat-check.sh" "$tmp/mutated/chart" > "$tmp/compat.out" 2>&1; then
+    fail "harness: compat-check detects a changed template" "exited 0"
+  elif grep -q '^DIFF ' "$tmp/compat.out"; then
+    pass "harness: compat-check detects a changed template"
+  else
+    fail "harness: compat-check detects a changed template" "no DIFF line: $(tail -n 3 "$tmp/compat.out" | tr '\n' ' ')"
+  fi
+}
+
+summary() {
+  echo "tests: ${PASSED} passed, ${FAILED} failed"
+  [[ $FAILED -eq 0 ]]
+}
+
+# --- harness self-tests -------------------------------------------------------
+nested_ok   "harness: hubble fixture renders upstream" -f ci/hubble-values.yaml
+nested_fail "harness: app observability without a traces destination" \
+  "No destinations found that can accept traces from the Application Observability feature" \
+  -f hack/fixtures-fail/app-observability-no-traces-destination-values.yaml
+compat_self_test
+
+summary

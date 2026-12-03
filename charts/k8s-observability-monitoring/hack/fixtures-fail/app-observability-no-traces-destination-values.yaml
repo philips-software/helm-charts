@@ -1,0 +1,17 @@
+# Must be REJECTED by the upstream chart (hack/render-nested.sh exits non-zero):
+# Application Observability is enabled, and with traces on by default it needs a
+# traces-capable destination, which this config doesn't have. This is the failure
+# class that once made people work around the chart instead of fixing it.
+clusterName: test-cluster
+destinations:
+  gw:
+    type: otlp
+    url: https://gw.example.com
+    protocol: http
+    metrics: { enabled: true }
+    logs: { enabled: true }
+    traces: { enabled: false }
+applicationObservability:
+  enabled: true
+podLogsViaLoki:
+  enabled: true
