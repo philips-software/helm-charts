@@ -4046,6 +4046,23 @@ entries:
     version: 0.1.0
   common-bootstrap:
   - apiVersion: v2
+    appVersion: 0.0.63
+    created: "2026-12-03T01:29:12.109327267Z"
+    description: 'Common Bootstrap Helm chart. Creates EnvironmentConfig from a ConfigMap,
+      deploys crossplane-compositions, and uses HelmApplication CRs to bootstrap platform
+      components. '
+    digest: d2e31922dd9e7caa21a3b6acbce3dd2f196f470e6d5ab3f42caa5943d0406e22
+    keywords:
+    - crossplane
+    - common
+    - bootstrap
+    - argocd
+    name: common-bootstrap
+    type: application
+    urls:
+    - https://github.com/philips-software/helm-charts/releases/download/common-bootstrap-2.3.4/common-bootstrap-2.3.4.tgz
+    version: 2.3.4
+  - apiVersion: v2
     appVersion: 0.0.60
     created: "2026-12-02T23:02:07.866373711Z"
     description: 'Common Bootstrap Helm chart. Creates EnvironmentConfig from a ConfigMap,
@@ -12364,4 +12381,4 @@ entries:
     urls:
     - https://github.com/philips-software/helm-charts/releases/download/zitadel-bootstrap-0.1.0/zitadel-bootstrap-0.1.0.tgz
     version: 0.1.0
-generated: "2026-12-02T23:02:10.577761179Z"
+generated: "2026-12-03T01:29:15.895969388Z"
