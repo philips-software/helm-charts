@@ -1,0 +1,39 @@
+# Destination keys the chart doesn't manage reach the upstream chart unchanged;
+# bootstrap-only keys (insecureSkipVerify, customAlloyOnly) don't.
+clusterName: test-cluster
+destinations:
+  gw:
+    type: otlp
+    url: https://gw.example.com
+    protocol: http
+    insecureSkipVerify: true
+    tls:
+      caFile: /etc/ca/ca.crt
+    extraHeaders:
+      X-Scope-OrgID: test
+    metrics: { enabled: true }
+    logs: { enabled: true }
+    traces: { enabled: false }
+  noType:
+    url: https://notype.example.com
+    protocol: http
+    metrics: { enabled: true }
+    logs: { enabled: false }
+    traces: { enabled: false }
+  basic:
+    url: https://basic.example.com
+    protocol: http
+    auth:
+      type: basic
+    secret:
+      name: basic-creds
+    metrics: { enabled: true }
+    logs: { enabled: false }
+    traces: { enabled: false }
+  customOnly:
+    customAlloyOnly: true
+    type: otlp
+    url: https://custom.example.com
+podLogsViaLoki:
+  enabled: true
+  destinations: [gw]

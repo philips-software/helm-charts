@@ -115,4 +115,19 @@ check "collectors: hubble alone keeps alloy-logs"     'true'  '.collectors | has
 nested_ok "collectors: no-pod-logs renders upstream"  -f ci/no-pod-logs-values.yaml
 nested_ok "collectors: hubble without pod logs renders upstream" -f ci/hubble-values.yaml --set podLogsViaLoki.enabled=false
 
+# --- destinations ----------------------------------------------------------------
+F=ci/destination-passthrough-values.yaml
+check "dest: extraHeaders forwarded"       '"test"'           '.destinations.gw.extraHeaders["X-Scope-OrgID"]' -f $F
+check "dest: user tls kept"                '"/etc/ca/ca.crt"' '.destinations.gw.tls.caFile' -f $F
+check "dest: derived tls merged"           'true'             '.destinations.gw.tls.insecureSkipVerify' -f $F
+check "dest: bootstrap flag not forwarded" 'false'            '.destinations.gw | has("insecureSkipVerify")' -f $F
+check "dest: customAlloyOnly dropped"      'false'            '.destinations | has("customOnly")' -f $F
+check "dest: type defaults to otlp"        '"otlp"'           '.destinations.noType.type' -f $F
+check "dest: basic usernameKey default"    '"username"'       '.destinations.basic.auth.usernameKey' -f $F
+check "dest: basic passwordKey default"    '"apiKey"'         '.destinations.basic.auth.passwordKey' -f $F
+check "dest: secret.create default"        'false'            '.destinations.basic.secret.create' -f $F
+check "dest: no empty processors"          'false'            '.destinations.gw | has("processors")' -f $F
+check "dest: auth.audience not forwarded"  'false'            '.destinations.gw.auth | has("audience")' -f $F --set destinations.gw.auth.type=bearerToken --set destinations.gw.auth.audience=otlp-gateway
+nested_ok "dest: passthrough fixture renders upstream" -f $F
+
 summary

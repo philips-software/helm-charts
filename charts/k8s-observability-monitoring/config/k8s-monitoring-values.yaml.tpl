@@ -5,65 +5,53 @@ cluster:
 destinations:
 {{- range $name, $dest := .Values.destinations }}
 {{- if not $dest.customAlloyOnly }}
+  {{- /* Every key reaches the upstream destination except the bootstrap-only ones
+         (customAlloyOnly, insecure, insecureSkipVerify) and the few this chart
+         manages: type (default otlp), auth.type and the basic-auth key defaults,
+         tls.insecure/insecureSkipVerify derived from the bootstrap flags, tenantId
+         (always a string) and secret.create (default false). Chart-managed values
+         win over the user's. Empty processors/sendingQueue/secret are left out. */}}
+  {{- $out := omit $dest "customAlloyOnly" "insecure" "insecureSkipVerify" "type" "auth" "tenantId" "tls" "secret" "processors" "sendingQueue" }}
+  {{- $_ := set $out "type" ($dest.type | default "otlp") }}
+  {{- if $dest.auth }}
+  {{- /* auth.audience is bootstrap-only: no version of this chart ever read it and the
+         upstream auth block has no such key, but live consumers set it next to
+         `type: spiffe` (the SPIFFE audience is spiffe.audience). Forwarding it would
+         change their render. */}}
+  {{- $auth := omit (deepCopy $dest.auth) "audience" }}
+  {{- $_ := set $auth "type" ($dest.auth.type | default "none") }}
+  {{- if eq $auth.type "basic" }}
+  {{- $_ := set $auth "usernameKey" ($dest.auth.usernameKey | default "username" | toString) }}
+  {{- $_ := set $auth "passwordKey" ($dest.auth.passwordKey | default "apiKey" | toString) }}
+  {{- end }}
+  {{- $_ := set $out "auth" $auth }}
+  {{- end }}
+  {{- if $dest.tenantId }}
+  {{- $_ := set $out "tenantId" ($dest.tenantId | toString) }}
+  {{- end }}
+  {{- $tls := deepCopy ($dest.tls | default dict) }}
+  {{- if $dest.insecure }}
+  {{- $_ := set $tls "insecure" true }}
+  {{- end }}
+  {{- if $dest.insecureSkipVerify }}
+  {{- $_ := set $tls "insecureSkipVerify" true }}
+  {{- end }}
+  {{- if $tls }}
+  {{- $_ := set $out "tls" $tls }}
+  {{- end }}
+  {{- if $dest.secret }}
+  {{- $secret := deepCopy $dest.secret }}
+  {{- $_ := set $secret "create" ($dest.secret.create | default false) }}
+  {{- $_ := set $out "secret" $secret }}
+  {{- end }}
+  {{- if $dest.processors }}
+  {{- $_ := set $out "processors" $dest.processors }}
+  {{- end }}
+  {{- if $dest.sendingQueue }}
+  {{- $_ := set $out "sendingQueue" $dest.sendingQueue }}
+  {{- end }}
   {{ $name }}:
-    type: {{ $dest.type | default "otlp" }}
-    url: {{ $dest.url }}
-    {{- if $dest.protocol }}
-    protocol: {{ $dest.protocol }}
-    {{- end }}
-    {{- if $dest.auth }}
-    auth:
-      type: {{ $dest.auth.type | default "none" }}
-      {{- if eq $dest.auth.type "basic" }}
-      usernameKey: {{ $dest.auth.usernameKey | default "username" | quote }}
-      passwordKey: {{ $dest.auth.passwordKey | default "apiKey" | quote }}
-      {{- end }}
-      {{- if eq $dest.auth.type "bearerToken" }}
-      {{- if $dest.auth.bearerTokenFile }}
-      bearerTokenFile: {{ $dest.auth.bearerTokenFile | quote }}
-      {{- end }}
-      {{- end }}
-    {{- end }}
-    {{- if $dest.tenantId }}
-    tenantId: {{ $dest.tenantId | quote }}
-    {{- end }}
-    {{- if or $dest.insecure $dest.insecureSkipVerify }}
-    tls:
-      {{- if $dest.insecure }}
-      insecure: true
-      {{- end }}
-      {{- if $dest.insecureSkipVerify }}
-      insecureSkipVerify: true
-      {{- end }}
-    {{- end }}
-    {{- if $dest.secret }}
-    secret:
-      create: {{ $dest.secret.create | default false }}
-      name: {{ $dest.secret.name }}
-      {{- if $dest.secret.namespace }}
-      namespace: {{ $dest.secret.namespace }}
-      {{- end }}
-    {{- end }}
-    {{- if hasKey $dest "metrics" }}
-    metrics:
-      enabled: {{ $dest.metrics.enabled }}
-    {{- end }}
-    {{- if hasKey $dest "logs" }}
-    logs:
-      enabled: {{ $dest.logs.enabled }}
-    {{- end }}
-    {{- if hasKey $dest "traces" }}
-    traces:
-      enabled: {{ $dest.traces.enabled }}
-    {{- end }}
-    {{- if $dest.processors }}
-    processors:
-      {{- toYaml $dest.processors | nindent 6 }}
-    {{- end }}
-    {{- if $dest.sendingQueue }}
-    sendingQueue:
-      {{- toYaml $dest.sendingQueue | nindent 6 }}
-    {{- end }}
+    {{- toYaml $out | nindent 4 }}
 {{- end }}
 {{- end }}
 {{- else }}
