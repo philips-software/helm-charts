@@ -7,7 +7,7 @@ description: |
 type: application
 version: 2.3.3
 # renovate: datasource=github-tags depName=loafoe/crossplane-compositions
-appVersion: "0.0.60"
+appVersion: "0.0.63"
 keywords:
   - crossplane
   - common
