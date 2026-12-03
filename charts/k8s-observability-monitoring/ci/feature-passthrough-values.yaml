@@ -1,0 +1,31 @@
+clusterName: test-cluster
+destinations:
+  gw:
+    type: otlp
+    url: https://gw.example.com
+    protocol: http
+    metrics: { enabled: true }
+    logs: { enabled: true }
+    traces: { enabled: false }
+prometheusOperatorObjects:
+  enabled: true
+  probes:
+    enabled: false
+  serviceMonitors:
+    scrapeInterval: 30s
+    labelExpressions:
+      - key: app
+        operator: NotIn
+        values: [noisy]
+clusterMetrics:
+  enabled: true
+  # upstream requires a kube-state-metrics connection when clusterMetrics is on
+  kube-state-metrics:
+    labelMatchers:
+      app.kubernetes.io/name: kube-state-metrics
+  kubeletResource:
+    enabled: true
+    jobLabel: test/resources
+telemetryServices:
+  kepler:
+    deploy: false

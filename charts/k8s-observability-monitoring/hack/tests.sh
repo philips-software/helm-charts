@@ -141,4 +141,16 @@ check "auto-instr: unknown key forwarded"        '"ci"'             '.autoInstru
 check "auto-instr: no empty destinations"        'false'            '.autoInstrumentation | has("destinations")' -f $F
 nested_ok "app-o11y: incident config renders upstream" -f $F
 
+
+F=ci/feature-passthrough-values.yaml
+check "pom: probes forwarded"                 'false'        '.prometheusOperatorObjects.probes.enabled' -f $F
+check "pom: serviceMonitors key forwarded"    '"30s"'        '.prometheusOperatorObjects.serviceMonitors.scrapeInterval' -f $F
+check "pom: bootstrap flag not forwarded"     'false'        '.prometheusOperatorObjects | has("allowArbitraryFileAccess")' -f $F
+check "pom: file access flag computed"        'true'         '.prometheusOperatorObjects.serviceMonitors.allowArbitraryFileAccess' -f $F
+check "pom: label expressions merged"         '"noisy,kube-state-metrics"' '.prometheusOperatorObjects.serviceMonitors.labelExpressions | map(.values[0]) | join(",")' -f $F
+check "cm: kubeletResource key forwarded"     '"test/resources"' '.clusterMetrics.kubeletResource.jobLabel' -f $F
+check "cm: kubelet enabled stays computed"    'false'        '.clusterMetrics.kubelet.enabled' -f $F --set clusterMetrics.kubelet.enabled=true --set customAlloy.enabled=true --set customAlloy.kubelet.enabled=true
+check "ts: other service forwarded"           'false'        '.telemetryServices.kepler.deploy' -f $F
+check "ts: deploy default kept"               'false'        '.telemetryServices."node-exporter".deploy' -f $F
+nested_ok "features: passthrough fixture renders upstream" -f $F
 summary

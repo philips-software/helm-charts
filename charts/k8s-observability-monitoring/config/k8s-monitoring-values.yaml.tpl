@@ -96,6 +96,9 @@ alloy-operator:
       kubernetes.io/os: linux
 
 # Prometheus Operator Objects
+# enabled/collector, serviceMonitors.labelExpressions (user list + KSM exclusion) and
+# serviceMonitors.allowArbitraryFileAccess are chart-managed; every other key is passed
+# through to the upstream feature.
 prometheusOperatorObjects:
   {{- if and .Values.customAlloy .Values.customAlloy.enabled .Values.customAlloy.replaceUpstreamCollector }}
   enabled: false
@@ -147,6 +150,14 @@ prometheusOperatorObjects:
     metricsTuning:
       {{- toYaml .Values.prometheusOperatorObjects.serviceMonitors.metricsTuning | nindent 6 }}
     {{- end }}
+    {{- with omit .Values.prometheusOperatorObjects.serviceMonitors "labelExpressions" "allowArbitraryFileAccess" "extraDiscoveryRules" "extraMetricProcessingRules" "metricsTuning" }}
+    {{- toYaml . | nindent 4 }}
+    {{- end }}
+  {{- end }}
+  {{- /* Top-level allowArbitraryFileAccess is bootstrap-only: it feeds
+         serviceMonitors.allowArbitraryFileAccess above and the custom-alloy ConfigMap. */}}
+  {{- with omit .Values.prometheusOperatorObjects "enabled" "collector" "destinations" "allowArbitraryFileAccess" "serviceMonitors" }}
+  {{- toYaml . | nindent 2 }}
   {{- end }}
 
 # Cluster Metrics
@@ -156,31 +167,22 @@ clusterMetrics:
   {{- if .Values.clusterMetrics.destinations }}
   destinations: {{ toYaml .Values.clusterMetrics.destinations | nindent 4 }}
   {{- end }}
-  {{- if .Values.clusterMetrics.kubelet }}
-  kubelet:
-    {{- if and .Values.customAlloy .Values.customAlloy.enabled .Values.customAlloy.kubelet.enabled }}
+  {{- /* kubelet/kubeletResource: enabled stays computed (customAlloy scrapes the
+         kubelet itself when customAlloy.kubelet.enabled); every other key is forwarded. */}}
+  {{- $customKubelet := and .Values.customAlloy .Values.customAlloy.enabled .Values.customAlloy.kubelet.enabled }}
+  {{- range $sub := list "kubelet" "kubeletResource" }}
+  {{- $cfg := index $.Values.clusterMetrics $sub }}
+  {{- if $cfg }}
+  {{ $sub }}:
+    {{- if $customKubelet }}
     enabled: false
     {{- else }}
-    enabled: {{ .Values.clusterMetrics.kubelet.enabled }}
+    enabled: {{ $cfg.enabled }}
     {{- end }}
-    {{- if .Values.clusterMetrics.kubelet.nodeAddressFormat }}
-    nodeAddressFormat: {{ .Values.clusterMetrics.kubelet.nodeAddressFormat }}
-    {{- end }}
-    {{- if .Values.clusterMetrics.kubelet.metricsTuning }}
-    metricsTuning:
-      {{- toYaml .Values.clusterMetrics.kubelet.metricsTuning | nindent 6 }}
+    {{- with omit $cfg "enabled" }}
+    {{- toYaml . | nindent 4 }}
     {{- end }}
   {{- end }}
-  {{- if .Values.clusterMetrics.kubeletResource }}
-  kubeletResource:
-    {{- if and .Values.customAlloy .Values.customAlloy.enabled .Values.customAlloy.kubelet.enabled }}
-    enabled: false
-    {{- else }}
-    enabled: {{ .Values.clusterMetrics.kubeletResource.enabled }}
-    {{- end }}
-    {{- if .Values.clusterMetrics.kubeletResource.nodeAddressFormat }}
-    nodeAddressFormat: {{ .Values.clusterMetrics.kubeletResource.nodeAddressFormat }}
-    {{- end }}
   {{- end }}
   {{- if .Values.clusterMetrics.enabled }}
   {{- with omit .Values.clusterMetrics "enabled" "collector" "destinations" "kubelet" "kubeletResource" "kube-state-metrics" }}
@@ -280,15 +282,28 @@ autoInstrumentation:
   {{- end }}
 
 # Telemetry Services
+# kube-state-metrics.deploy / node-exporter.deploy (default false) and node-exporter's
+# priorityClassName/tolerations (when the bootstrap flags set them) are chart-managed;
+# every other key, and every other telemetry service, is passed through.
+{{- $ksmSvc := index .Values.telemetryServices "kube-state-metrics" | default dict }}
+{{- $neSvc := index .Values.telemetryServices "node-exporter" | default dict }}
+{{- $nePriority := and $neSvc.deploy .Values.daemonSetPriorityClassName }}
+{{- $neTolerations := and $neSvc.deploy .Values.dedicatedNodeToleration.enabled }}
+{{- $neRest := omit $neSvc "deploy" }}
+{{- if $nePriority }}{{ $neRest = omit $neRest "priorityClassName" }}{{ end }}
+{{- if $neTolerations }}{{ $neRest = omit $neRest "tolerations" }}{{ end }}
 telemetryServices:
   kube-state-metrics:
-    deploy: {{ index .Values.telemetryServices "kube-state-metrics" "deploy" | default false }}
+    deploy: {{ $ksmSvc.deploy | default false }}
+    {{- with omit $ksmSvc "deploy" }}
+    {{- toYaml . | nindent 4 }}
+    {{- end }}
   node-exporter:
-    deploy: {{ index .Values.telemetryServices "node-exporter" "deploy" | default false }}
-    {{- if and (index .Values.telemetryServices "node-exporter" "deploy") .Values.daemonSetPriorityClassName }}
+    deploy: {{ $neSvc.deploy | default false }}
+    {{- if $nePriority }}
     priorityClassName: {{ .Values.daemonSetPriorityClassName | quote }}
     {{- end }}
-    {{- if and (index .Values.telemetryServices "node-exporter" "deploy") .Values.dedicatedNodeToleration.enabled }}
+    {{- if $neTolerations }}
     # Replaces prometheus-node-exporter's default list, so keep its tolerate-all-NoSchedule entry.
     tolerations:
       - effect: NoSchedule
@@ -300,6 +315,12 @@ telemetryServices:
         {{- end }}
         effect: {{ .Values.dedicatedNodeToleration.effect | quote }}
     {{- end }}
+    {{- with $neRest }}
+    {{- toYaml . | nindent 4 }}
+    {{- end }}
+  {{- with omit .Values.telemetryServices "kube-state-metrics" "node-exporter" }}
+  {{- toYaml . | nindent 2 }}
+  {{- end }}
 
 # Collector Common
 {{- if .Values.collectorCommon }}
