@@ -13,6 +13,12 @@
     ':disableDependencyDashboard',
   ],
   prHourlyLimit: 0,
+  // Cooldown: don't raise a PR for a release until it's been out this long,
+  // so a brand-new, not-yet-settled chart/image version never lands
+  // immediately (see the ghcr.io/cloudnative-pg/postgresql major-bump
+  // incident noted above -- this doesn't replace the per-package `enabled:
+  // false` guards above, it just adds a floor under everything else too).
+  minimumReleaseAge: '2 days',
   enabledManagers: [
     'custom.regex',
   ],
