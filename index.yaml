@@ -7095,6 +7095,13 @@ entries:
     version: 0.0.14
   grafana:
   - apiVersion: v2
+    created: "2026-12-03T23:02:13.340351204Z"
+    digest: aa231fe8e2ae25e1cd8c0814f656c43859d523d37e62b35c66a58c531ec714f5
+    name: grafana
+    urls:
+    - https://github.com/philips-software/helm-charts/releases/download/grafana-0.81.36/grafana-0.81.36.tgz
+    version: 0.81.36
+  - apiVersion: v2
     created: "2026-11-30T23:07:59.750482736Z"
     digest: b35b9e5c08e87e10088eee074dc4b73ee9efd8a0696e8c7895a59352cf678ed3
     name: grafana
@@ -10061,6 +10068,14 @@ entries:
     version: 0.1.0
   loki-bootstrap:
   - apiVersion: v2
+    created: "2026-12-03T23:02:13.533005852Z"
+    description: A Helm chart for bootstrapping Loki
+    digest: d06054203b10e5e14da49f3c47b82be0475270626ebe23fbce83de1fd6945f20
+    name: loki-bootstrap
+    urls:
+    - https://github.com/philips-software/helm-charts/releases/download/loki-bootstrap-0.47.11/loki-bootstrap-0.47.11.tgz
+    version: 0.47.11
+  - apiVersion: v2
     created: "2026-11-29T23:06:30.951463199Z"
     description: A Helm chart for bootstrapping Loki
     digest: 00ae529cb4ead6b05139ab2e4c2e5ddd1c00b2bba2c831495a9715ec9ae506f3
@@ -11727,6 +11742,14 @@ entries:
     version: 0.43.0
   tempo-bootstrap:
   - apiVersion: v2
+    created: "2026-12-03T23:02:13.731590426Z"
+    description: A Helm chart for bootstrapping Tempo
+    digest: d87ff967f83c39d247d9e7c1b50aa9504e5986395df83b761a05cfba385dd8f4
+    name: tempo-bootstrap
+    urls:
+    - https://github.com/philips-software/helm-charts/releases/download/tempo-bootstrap-0.46.7/tempo-bootstrap-0.46.7.tgz
+    version: 0.46.7
+  - apiVersion: v2
     created: "2026-12-01T23:02:43.29589913Z"
     description: A Helm chart for bootstrapping Tempo
     digest: 02c8552107835a7b76536aa7d39e72b640d81686d6288aa8b16d6ba8cd20dc85
@@ -12413,4 +12436,4 @@ entries:
     urls:
     - https://github.com/philips-software/helm-charts/releases/download/zitadel-bootstrap-0.1.0/zitadel-bootstrap-0.1.0.tgz
     version: 0.1.0
-generated: "2026-12-03T20:00:13.12248973Z"
+generated: "2026-12-03T23:02:13.733036313Z"
