@@ -35,18 +35,44 @@ Each key falls into one of three classes (each block's comment in `values.yaml` 
   shadow a non-empty upstream default.
 
 The `alloy-logs` collector is declared only when something uses it (`podLogsViaLoki`,
-`hubbleFlowLogs`, or its own `extraConfig`/`remoteConfig`), because upstream rejects a declared
-but unused collector. A feature whose `destinations` list names a `customAlloyOnly` destination
-fails the render, since that destination never reaches upstream.
+`hubbleFlowLogs`, or an `extraConfig`/`remoteConfig` set on `collectors.alloy-logs` or on
+`collectorCommon.alloy`), because upstream rejects a declared but unused collector. A feature
+whose `destinations` list names a `customAlloyOnly` destination fails the render, since that
+destination never reaches upstream.
+
+### Upgrading to 1.11.0
+
+Keys that 1.10.x silently ignored now take effect. If your values set any of them, the
+upgrade changes what your collectors do. Examples: `destinations.<name>.auth.username`, a
+destination `tls` map without the `insecure`/`insecureSkipVerify` flags,
+`destinations.<name>.metrics.processors`, `applicationObservability.traces.enabled`,
+`clusterMetrics.kubeletResource.metricsTuning`, `telemetryServices.kepler`.
+
+To see exactly what changes for your cluster, compare your values against 1.10.18 from a
+1.11.0 checkout. It renders both versions and prints the difference in what reaches upstream
+(`OK` means no change):
+
+```bash
+charts/k8s-observability-monitoring/hack/compat-check.sh k8s-observability-monitoring-1.10.18 my-cluster-values.yaml
+```
 
 ### Check a values file before upgrading
 
 Upstream runs its own validations only when Argo CD renders the nested Application, so a
 rejected value shows up as a `ComparisonError` after the upgrade. Render both stages locally
-first; this must pass before any `helm upgrade`:
+first; this must pass before any `helm upgrade`. `hack/` isn't part of the packaged chart, and
+the script renders the chart next to it, so run it from a checkout of the version you're about
+to deploy (releases are tagged `k8s-observability-monitoring-<version>`):
 
 ```bash
-charts/k8s-observability-monitoring/hack/render-nested.sh -f my-cluster-values.yaml
+git worktree add /tmp/kom-1.11.0 k8s-observability-monitoring-1.11.0
+/tmp/kom-1.11.0/charts/k8s-observability-monitoring/hack/render-nested.sh -f my-cluster-values.yaml
+```
+
+If your values live in a kustomize overlay (a `HelmApplication`), extract them first:
+
+```bash
+/tmp/kom-1.11.0/charts/k8s-observability-monitoring/hack/extract-consumer-values.sh <overlay-dir> my-cluster-values.yaml
 ```
 
 `hack/ci-check.sh` runs the chart's own checks (lint, `hack/tests.sh`, a nested render of
