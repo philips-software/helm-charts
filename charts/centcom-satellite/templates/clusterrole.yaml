@@ -100,6 +100,18 @@ rules:
   - apiGroups: ["karpenter.sh"]
     resources: ["nodeclaims", "nodepools"]
     verbs: ["get", "list", "watch"]
+  # EC2NodeClass read access - what a NodePool's nodeClassRef actually
+  # points at (AMI family/selector, subnet/security group selectors,
+  # instance profile/role, block device mappings). Like nodeclaims/
+  # nodepools above, this CRD carries no rbac.authorization.k8s.io/
+  # aggregate-to-view label (confirmed live, same gap class as Crossplane
+  # CRDs - see the get_resource comment below), so it does not flow into
+  # the view ClusterRole and needs its own rule here. Read via
+  # get_resource/list_resources (apiVersion: karpenter.k8s.aws/v1, kind:
+  # EC2NodeClass) - no dedicated task needed.
+  - apiGroups: ["karpenter.k8s.aws"]
+    resources: ["ec2nodeclasses"]
+    verbs: ["get", "list", "watch"]
   # HPA read access for list_workloads include_hpas option
   - apiGroups: ["autoscaling"]
     resources: ["horizontalpodautoscalers"]
