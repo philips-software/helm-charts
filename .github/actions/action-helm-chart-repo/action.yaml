@@ -25,11 +25,11 @@ runs:
         # chart. Charts without the marker are skipped.
         #
         # A mismatch skips packaging/publishing for *that chart only* (see
-        # mismatched-charts.txt below) rather than failing this job outright --
+        # skip-publish.txt below) rather than failing this job outright --
         # one chart's stale marker must never block every other chart's
         # release. The ::error annotation still surfaces it (red in the Actions
         # UI) so it doesn't go unnoticed indefinitely.
-        : > mismatched-charts.txt
+        : > skip-publish.txt
         for d in ${CHARTS_PATH}*/ ; do
             script="${d}install.sh"
             chart="${d}Chart.yaml"
@@ -39,11 +39,22 @@ runs:
             chart_version=$(awk '/^version:/{print $2}' "$chart")
             if [ "$marker" != "$chart_version" ]; then
               echo "::error file=${script}::INSTALL_SH_CHART_VERSION=${marker} does not match ${chart}'s version: ${chart_version} -- skipping this chart's publish, other charts are unaffected"
-              echo "$d" >> mismatched-charts.txt
+              echo "$d" >> skip-publish.txt
             else
               echo "${script}: INSTALL_SH_CHART_VERSION matches Chart.yaml (${chart_version})"
             fi
         done
+      env:
+        CHARTS_PATH: ${{ inputs.chartsPath }}
+
+    - name: Run per-chart pre-publish checks
+      shell: bash
+      run: |
+        # Charts that ship an executable hack/ci-check.sh (e.g. a nested render
+        # against the upstream chart they wrap) are checked before packaging. A
+        # failing chart is added to skip-publish.txt and only that chart is not
+        # published; the script itself always exits 0.
+        .github/run-prepublish-checks.sh "${CHARTS_PATH}" skip-publish.txt
       env:
         CHARTS_PATH: ${{ inputs.chartsPath }}
 
@@ -56,8 +67,8 @@ runs:
                 echo "${d}Chart.yaml not found. Skipping."
                 continue
             fi
-            if grep -qxF "$d" mismatched-charts.txt 2>/dev/null; then
-                echo "${d}: skipping package/publish, install.sh version marker mismatch (see previous step)"
+            if grep -qxF "$d" skip-publish.txt 2>/dev/null; then
+                echo "${d}: skipping package/publish, install.sh version marker mismatch or failed pre-publish checks (see previous steps)"
                 continue
             fi
             echo "$d"
