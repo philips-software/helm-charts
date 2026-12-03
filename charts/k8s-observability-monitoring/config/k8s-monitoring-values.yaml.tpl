@@ -78,9 +78,17 @@ collectors:
     presets: [clustered, statefulset, medium]
     {{- include "k8s-monitoring.collectorAlloyBlock" (dict "ctx" . "name" "alloy-metrics") | nindent 4 }}
   {{- end }}
+  {{- /* Declared only when something uses it, mirroring upstream's own rule (used by a
+         feature, has extraConfig, or remoteConfig.enabled): upstream refuses to render a
+         declared collector nothing uses, so turning pod logs off must not break the render.
+         Hubble flows count, they ride on alloy-logs' extraConfig. */}}
+  {{- $alloyLogsOverride := index .Values.collectors "alloy-logs" | default dict }}
+  {{- $needsLogsCollector := or .Values.podLogsViaLoki.enabled .Values.hubbleFlowLogs.enabled (dig "extraConfig" "" $alloyLogsOverride) (dig "remoteConfig" "enabled" false $alloyLogsOverride) }}
+  {{- if $needsLogsCollector }}
   alloy-logs:
     presets: [small, filesystem-log-reader, daemonset]
     {{- include "k8s-monitoring.collectorAlloyBlock" (dict "ctx" . "name" "alloy-logs") | nindent 4 }}
+  {{- end }}
   {{- if .Values.applicationObservability.enabled }}
   alloy-receiver:
     presets: [small, deployment]

@@ -106,4 +106,13 @@ nested_fail "harness: app observability without a traces destination" \
   -f hack/fixtures-fail/app-observability-no-traces-destination-values.yaml
 compat_self_test
 
+# --- collectors (alloy-logs only when used) ------------------------------------
+check "collectors: no alloy-logs without a user"      'false' '.collectors | has("alloy-logs")' -f ci/no-pod-logs-values.yaml
+check "collectors: alloy-metrics still declared"      'true'  '.collectors | has("alloy-metrics")' -f ci/no-pod-logs-values.yaml
+check "collectors: user extraConfig keeps alloy-logs" 'true'  '.collectors | has("alloy-logs")' -f ci/no-pod-logs-values.yaml --set-string 'collectors.alloy-logs.extraConfig=// user'
+check "collectors: remoteConfig keeps alloy-logs"     'true'  '.collectors | has("alloy-logs")' -f ci/no-pod-logs-values.yaml --set 'collectors.alloy-logs.remoteConfig.enabled=true'
+check "collectors: hubble alone keeps alloy-logs"     'true'  '.collectors | has("alloy-logs")' -f ci/hubble-values.yaml --set podLogsViaLoki.enabled=false
+nested_ok "collectors: no-pod-logs renders upstream"  -f ci/no-pod-logs-values.yaml
+nested_ok "collectors: hubble without pod logs renders upstream" -f ci/hubble-values.yaml --set podLogsViaLoki.enabled=false
+
 summary

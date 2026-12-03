@@ -1,0 +1,14 @@
+# Pod logs off and no Hubble: alloy-logs has nothing to do, so it must not be
+# declared (upstream rejects a declared collector that no feature uses).
+clusterName: test-cluster
+destinations:
+  gw:
+    type: otlp
+    url: https://gw.example.com
+    protocol: http
+    metrics: { enabled: true }
+    logs: { enabled: false }
+    traces: { enabled: false }
+podLogsViaLoki:
+  enabled: false
+# prometheusOperatorObjects is on by default, so alloy-metrics is still needed.
