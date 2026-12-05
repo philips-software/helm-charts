@@ -165,8 +165,19 @@ dex:
     # always the client, never the resource). dip.5 fixes a migration race
     # (two replicas concurrently adding the same column) that could
     # crash-loop a rollout - see storage/sql/migrate.go.
+    # dip.6 (security fix): skipApprovalScreen is a single server-wide
+    # switch (this chart always sets it true), with no way to exempt a
+    # self-registered RFC 7591 client. Combined with open, unauthenticated
+    # DCR registration, this let any self-registered client silently mint a
+    # code/token for an already-logged-in user with no consent screen -- a
+    # textbook OAuth confused-deputy attack. storage.Client.Dynamic marks a
+    # client created via POST /register, and the /auth dispatcher now
+    # always shows the consent screen for one of those, regardless of the
+    # server-wide skip. Static, operator-provisioned clients are
+    # unaffected. Also restricts DCR redirect_uri to https (or http on a
+    # loopback address), per RFC 8252 section 8.3.
     # renovate: datasource=docker depName=ghcr.io/philips-forks/dex
-    tag: "v2.46.1-dip.5"
+    tag: "v2.46.1-dip.6"
 
 # Upstream Dex Helm chart configuration
 dexChart:
