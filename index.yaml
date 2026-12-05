@@ -6202,6 +6202,23 @@ entries:
     version: 0.0.3
   dex-issuer:
   - apiVersion: v2
+    created: "2026-12-05T01:14:29.456254259Z"
+    description: Deploys Dex (OpenID Connect issuer) with its Postgres storage, gRPC
+      mTLS PKI, and Crossplane connector-management plane
+    digest: 679793ca4cdd72e332ee369b2f75ba3d37c300c73aad1b2d0d82e5dfbe0ad748
+    keywords:
+    - dex
+    - oidc
+    - issuer
+    - crossplane
+    maintainers:
+    - name: Philips Software
+    name: dex-issuer
+    type: application
+    urls:
+    - https://github.com/philips-software/helm-charts/releases/download/dex-issuer-0.15.7/dex-issuer-0.15.7.tgz
+    version: 0.15.7
+  - apiVersion: v2
     created: "2026-11-23T07:47:11.548721445Z"
     description: Deploys Dex (OpenID Connect issuer) with its Postgres storage, gRPC
       mTLS PKI, and Crossplane connector-management plane
@@ -12436,4 +12453,4 @@ entries:
     urls:
     - https://github.com/philips-software/helm-charts/releases/download/zitadel-bootstrap-0.1.0/zitadel-bootstrap-0.1.0.tgz
     version: 0.1.0
-generated: "2026-12-03T23:02:13.733036313Z"
+generated: "2026-12-05T01:14:30.002423942Z"
