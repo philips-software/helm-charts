@@ -156,12 +156,15 @@ dex:
   # Container image for Dex
   image:
     repository: ghcr.io/philips-forks/dex
-    # v2.46.1-dip.2: fixes UpdateClient so a client's allowedGroups can
-    # actually be cleared via an update (previously an explicitly empty list
-    # and an absent field were indistinguishable on the wire, so Dex silently
-    # kept the old groups). Needed for provider-dex v1.16.2+.
+    # v2.46.1-dip.4: adds OAuth2 Dynamic Client Registration (RFC 7591) with
+    # mandatory PKCE for public/DCR-registered clients (RFC 9700 section
+    # 2.1.1 - a public client has no secret, so PKCE is the only thing
+    # binding an auth code to whoever started the request) and RFC 8707
+    # resource-indicator support (the "resource" parameter at /auth binds
+    # the issued access token's audience to it; the ID token's audience is
+    # always the client, never the resource).
     # renovate: datasource=docker depName=ghcr.io/philips-forks/dex
-    tag: "v2.46.1-dip.2"
+    tag: "v2.46.1-dip.4"
 
 # Upstream Dex Helm chart configuration
 dexChart:
