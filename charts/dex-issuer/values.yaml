@@ -156,15 +156,17 @@ dex:
   # Container image for Dex
   image:
     repository: ghcr.io/philips-forks/dex
-    # v2.46.1-dip.4: adds OAuth2 Dynamic Client Registration (RFC 7591) with
+    # v2.46.1-dip.5: adds OAuth2 Dynamic Client Registration (RFC 7591) with
     # mandatory PKCE for public/DCR-registered clients (RFC 9700 section
     # 2.1.1 - a public client has no secret, so PKCE is the only thing
     # binding an auth code to whoever started the request) and RFC 8707
     # resource-indicator support (the "resource" parameter at /auth binds
     # the issued access token's audience to it; the ID token's audience is
-    # always the client, never the resource).
+    # always the client, never the resource). dip.5 fixes a migration race
+    # (two replicas concurrently adding the same column) that could
+    # crash-loop a rollout - see storage/sql/migrate.go.
     # renovate: datasource=docker depName=ghcr.io/philips-forks/dex
-    tag: "v2.46.1-dip.4"
+    tag: "v2.46.1-dip.5"
 
 # Upstream Dex Helm chart configuration
 dexChart:
