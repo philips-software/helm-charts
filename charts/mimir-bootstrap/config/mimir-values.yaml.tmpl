@@ -263,9 +263,8 @@ compactor:
           name: temp
         - name: compactor-orgmapper-config
           mountPath: /etc/compactor-orgmapper
-      env:
-        - name: CONFIG_FILE
-          value: /etc/compactor-orgmapper/config.yaml
+      args:
+        - --config=/etc/compactor-orgmapper/config.yaml
   {{- end }}
   extraVolumes:
     {{- if .Values.multitenancyEnabled }}
