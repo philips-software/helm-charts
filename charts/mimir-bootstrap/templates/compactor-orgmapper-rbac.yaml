@@ -1,0 +1,25 @@
+{{- if .Values.multitenancyEnabled }}
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: {{ .Release.Name }}-compactor-orgmapper
+  namespace: monitoring
+rules:
+  - apiGroups: ["tenant.orgmapper.m.crossplane.io"]
+    resources: ["tenants"]
+    verbs: ["get", "list", "watch"]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: {{ .Release.Name }}-compactor-orgmapper
+  namespace: monitoring
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: Role
+  name: {{ .Release.Name }}-compactor-orgmapper
+subjects:
+  - kind: ServiceAccount
+    name: {{ .Values.environmentConfig.resourcePrefix }}-mimir-s3
+    namespace: mimir-system
+{{- end }}

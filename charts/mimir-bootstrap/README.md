@@ -1,13 +1,13 @@
 # mimir
 
-![Version: 0.69.4](https://img.shields.io/badge/Version-0.69.4-informational?style=flat-square)
+![Version: 0.69.6](https://img.shields.io/badge/Version-0.69.6-informational?style=flat-square)
 
 # Deployment
 
 ## Using helm
 
 ```shell
-helm upgrade --install oci://ghcr.io/philips-software/helm-charts/mimir-bootstrap:0.69.4 -n monitoring
+helm upgrade --install oci://ghcr.io/philips-software/helm-charts/mimir-bootstrap:0.69.6 -n monitoring
 ```
 
 ## Prerequisites
@@ -15,6 +15,7 @@ helm upgrade --install oci://ghcr.io/philips-software/helm-charts/mimir-bootstra
 - Crossplane with the `crossplane-providers` chart's `s3irsas.dip.io` XRD installed — this chart creates an `S3IRSA` claim against an existing S3 bucket (`existingBucketName`, required); it never creates the bucket itself.
 - [Karpenter](https://karpenter.sh/) when `kafkaNodePool.enabled: true` — this chart creates a Karpenter `NodePool` for the Kafka workload.
 - A Vertical Pod Autoscaler installation when `vpa.enabled: true` (default) with any `vpa.components.*.enabled` left on.
+- When multitenancy is enabled, `compactor-orgmapper` watches Tenant resources in `monitoring`. A compatible image supporting the `tenant.orgmapper.m.crossplane.io` API is required before syncing; the default image watches the legacy API group.
 
 ## Values
 
@@ -60,7 +61,7 @@ helm upgrade --install oci://ghcr.io/philips-software/helm-charts/mimir-bootstra
 | limits.maxGlobalExemplarsPerUser | int | `0` |  |
 | limits.maxLabelNamesPerSeries | int | `35` |  |
 | limits.outOfOrderTimeWindow | string | `"30m"` |  |
-| mimirChart.version | string | `"6.2.2"` |  |
+| mimirChart.version | string | `"6.2.3"` |  |
 | mimirProvider.alertmanagerUri | string | `"http://mimir-gateway.mimir-system.svc.cluster.local"` |  |
 | mimirProvider.credentials.authType | string | `"basic"` |  |
 | mimirProvider.credentials.passwordKey | string | `"password"` |  |
