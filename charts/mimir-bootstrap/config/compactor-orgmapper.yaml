@@ -1,6 +1,4 @@
 compactor_orgmapper:
-  issuer: https://issuer.obs-us-east.hsp.philips.com
   runtime_config_file: /tmp/overrides.yaml
   mode: mimir # loki, tempo or mimir
   namespace: monitoring
-  refresh_interval: 30s

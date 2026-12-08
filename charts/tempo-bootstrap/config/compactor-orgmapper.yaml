@@ -1,5 +1,3 @@
-compactorOrgmapper:
-  issuer: https://issuer.obs-us-east.hsp.philips.com
+compactor_orgmapper:
   runtime_config_file: /tmp/overrides.yaml
   mode: tempo # loki, tempo or mimir
-  refresh_interval: 30s
