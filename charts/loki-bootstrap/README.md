@@ -1,6 +1,6 @@
 # loki-bootstrap
 
-![Version: 0.47.12](https://img.shields.io/badge/Version-0.47.12-informational?style=flat-square)
+![Version: 0.47.13](https://img.shields.io/badge/Version-0.47.13-informational?style=flat-square)
 
 ## Prerequisites
 
@@ -14,7 +14,7 @@
 | argoProject | string | `"default"` |  |
 | compactor.replicas | int | `1` |  |
 | compactorOrgmapper.package | string | `"ghcr.io/loafoe/compactor-orgmapper"` |  |
-| compactorOrgmapper.tag | string | `"v0.0.1"` |  |
+| compactorOrgmapper.tag | string | `"v0.0.2"` |  |
 | distributor.replicas | int | `3` |  |
 | distributor.resources.limits.memory | string | `"2Gi"` |  |
 | distributor.resources.requests.cpu | string | `"250m"` |  |

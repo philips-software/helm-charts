@@ -1,13 +1,13 @@
 # tempo
 
-![Version: 0.46.10](https://img.shields.io/badge/Version-0.46.10-informational?style=flat-square)
+![Version: 0.46.11](https://img.shields.io/badge/Version-0.46.11-informational?style=flat-square)
 
 # Deployment
 
 ## Using helm
 
 ```shell
-helm upgrade --install oci://ghcr.io/philips-software/helm-charts/tempo-bootstrap:0.46.10 -n monitoring
+helm upgrade --install oci://ghcr.io/philips-software/helm-charts/tempo-bootstrap:0.46.11 -n monitoring
 ```
 
 ## Prerequisites
@@ -24,7 +24,7 @@ helm upgrade --install oci://ghcr.io/philips-software/helm-charts/tempo-bootstra
 | blockBuilder.replicas | int | `3` | Number of block-builder replicas |
 | compactor.replicas | int | `1` | Number of compactor replicas |
 | compactorOrgmapper.package | string | `"ghcr.io/loafoe/compactor-orgmapper"` |  |
-| compactorOrgmapper.tag | string | `"v0.0.1"` |  |
+| compactorOrgmapper.tag | string | `"v0.0.2"` |  |
 | distributor.replicas | int | `2` | Number of distributor replicas |
 | environmentConfig.accountId | string | `""` |  |
 | environmentConfig.managedBy | string | `""` |  |

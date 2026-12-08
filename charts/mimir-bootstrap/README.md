@@ -1,13 +1,13 @@
 # mimir
 
-![Version: 0.69.7](https://img.shields.io/badge/Version-0.69.7-informational?style=flat-square)
+![Version: 0.69.8](https://img.shields.io/badge/Version-0.69.8-informational?style=flat-square)
 
 # Deployment
 
 ## Using helm
 
 ```shell
-helm upgrade --install oci://ghcr.io/philips-software/helm-charts/mimir-bootstrap:0.69.7 -n monitoring
+helm upgrade --install oci://ghcr.io/philips-software/helm-charts/mimir-bootstrap:0.69.8 -n monitoring
 ```
 
 ## Prerequisites
@@ -29,7 +29,7 @@ helm upgrade --install oci://ghcr.io/philips-software/helm-charts/mimir-bootstra
 | compactor.resources.requests.cpu | string | `"100m"` |  |
 | compactor.resources.requests.memory | string | `"256Mi"` |  |
 | compactorOrgmapper.package | string | `"ghcr.io/loafoe/compactor-orgmapper"` |  |
-| compactorOrgmapper.tag | string | `"v0.0.1"` |  |
+| compactorOrgmapper.tag | string | `"v0.0.2"` |  |
 | distributor.replicas | int | `6` | Number of distributor replicas |
 | environmentConfig.managedBy | string | `""` |  |
 | environmentConfig.owner | string | `""` |  |

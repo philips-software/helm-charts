@@ -5,7 +5,7 @@ mimirChart:
 compactorOrgmapper:
   package: ghcr.io/loafoe/compactor-orgmapper
   # renovate: datasource=docker depName=ghcr.io/loafoe/compactor-orgmapper
-  tag: v0.0.1
+  tag: v0.0.2
 
 initOverrides:
   package: busybox
