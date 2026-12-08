@@ -287,6 +287,9 @@ crossplaneProviders:
     enabled: true
     # Enable debug logging for the provider (boolean)
     debug: false
+    # Provider package version
+    # renovate: datasource=docker depName=ghcr.io/loafoe/provider-orgmapper
+    tag: "v0.9.0"
   # Enable/disable native Crossplane Grafana provider (boolean)
   gf:
     enabled: true

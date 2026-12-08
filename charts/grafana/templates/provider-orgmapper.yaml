@@ -21,7 +21,7 @@ spec:
       valuesObject:
         providers: [] # Disable default providers
         package:
-          version: "v0.9.0"
+          version: {{ .Values.crossplaneProviders.orgmapper.tag | quote }}
           registry: "ghcr.io/loafoe"
         extraProviders:
           # Orgmapper - Tenant management for Grafana
