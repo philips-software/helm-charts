@@ -1,4 +1,4 @@
 apiVersion: v2
 name: mimir-bootstrap
-version: 0.69.8
+version: 0.69.9
 description: A Helm chart for bootstrapping Mimir

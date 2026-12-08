@@ -1,11 +1,12 @@
 # loki-bootstrap
 
-![Version: 0.47.13](https://img.shields.io/badge/Version-0.47.13-informational?style=flat-square)
+![Version: 0.47.14](https://img.shields.io/badge/Version-0.47.14-informational?style=flat-square)
 
 ## Prerequisites
 
 - Crossplane with the `crossplane-providers` chart's `s3irsas.dip.io` XRD installed — this chart creates an `S3IRSA` claim against an existing S3 bucket (`existingBucketName`, required); it never creates the bucket itself.
 - A Vertical Pod Autoscaler installation when `vpa.enabled: true`.
+- When multitenancy is enabled, `compactor-orgmapper` watches Tenant resources (`tenant.orgmapper.m.crossplane.io`) in the `monitoring` namespace via a namespace-scoped Role/RoleBinding this chart creates. The default image (`compactorOrgmapper.tag`) is compatible as of v0.0.2.
 
 ## Values
 

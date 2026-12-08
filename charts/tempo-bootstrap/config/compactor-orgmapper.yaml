@@ -1,3 +1,4 @@
 compactor_orgmapper:
   runtime_config_file: /tmp/overrides.yaml
   mode: tempo # loki, tempo or mimir
+  namespace: monitoring
