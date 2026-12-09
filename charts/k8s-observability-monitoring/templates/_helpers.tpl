@@ -118,6 +118,16 @@ Usage: {{ include "k8s-monitoring.collectorAlloyBlock" (dict "ctx" . "name" "all
 {{- $ctx := .ctx -}}
 {{- $name := .name -}}
 {{- $frags := list -}}
+{{- /* No CPU limits, ever (CFS throttling adds real pipeline latency even when average
+       usage looks fine). Prepended first, as a plain template-constructed dict rather than
+       a values.yaml default, because setting cpu: null only in this chart's own bundled
+       values.yaml does not reliably survive: a leaf whose containing map has no other
+       non-null sibling gets silently dropped somewhere in deepCopy/mergeOverwrite below
+       when sourced purely from chart defaults (confirmed empirically - a values-sourced
+       override with the same shape does survive, a chart-default-only one does not). A
+       per-collector override below can still set a real memory limit on top; this only
+       ever suppresses cpu. */ -}}
+{{- $frags = append $frags (dict "alloy" (dict "resources" (dict "limits" (dict "cpu" nil)))) -}}
 {{- /* First, so a per-collector controller.priorityClassName override (merged after) wins. */ -}}
 {{- if and (eq $name "alloy-logs") $ctx.Values.daemonSetPriorityClassName -}}
   {{- $frags = append $frags (dict "controller" (dict "priorityClassName" $ctx.Values.daemonSetPriorityClassName)) -}}

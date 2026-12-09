@@ -266,6 +266,15 @@ collectorCommon:
           cpu: 100m
           memory: 512Mi
         limits:
+          # No CPU limits, ever: CFS throttling adds real pipeline latency
+          # even when average usage looks fine. Must be an explicit null,
+          # not simply absent -- this block is forwarded verbatim as part
+          # of an install-time valuesObject override to the nested
+          # grafana/k8s-monitoring Application, and an absent key does not
+          # suppress that chart's own preset default (e.g. the "medium"
+          # preset's 1000m cpu limit on alloy-metrics) the way an explicit
+          # null does.
+          cpu: null
           memory: 1Gi
     # -- Controller settings for pod scheduling and autoscaling
     controller:
@@ -303,6 +312,11 @@ collectorCommon:
 
 # -- Per-collector settings (overrides collectorCommon for specific collectors)
 # Available collectors: alloy-logs, alloy-metrics, alloy-receiver
+# cpu is explicitly nulled on every collector below (not just left absent) --
+# see the comment on collectorCommon.alloy.alloy.resources.limits.cpu above
+# for why absent isn't enough. alloy-metrics/alloy-receiver carry no other
+# default here (they previously had no entry at all), so a site override
+# that also sets requests/memory for them still deep-merges normally.
 collectors:
   alloy-logs:
     alloy:
@@ -311,7 +325,18 @@ collectors:
           cpu: 100m
           memory: 256Mi
         limits:
+          cpu: null
           memory: 512Mi
+  alloy-metrics:
+    alloy:
+      resources:
+        limits:
+          cpu: null
+  alloy-receiver:
+    alloy:
+      resources:
+        limits:
+          cpu: null
 
 # -- Custom Alloy deployment for kube-state-metrics scraping
 # Deploys separate Alloy instance with OTEL pipeline for metrics.

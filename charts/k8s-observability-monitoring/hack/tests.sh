@@ -117,6 +117,20 @@ check "collectors: hubble alone keeps alloy-logs"     'true'  '.collectors | has
 nested_ok "collectors: no-pod-logs renders upstream"  -f ci/no-pod-logs-values.yaml
 nested_ok "collectors: hubble without pod logs renders upstream" -f ci/hubble-values.yaml --set podLogsViaLoki.enabled=false
 
+# --- collectors (no CPU limits, ever - CFS throttling adds real pipeline latency
+# even when average usage looks fine) --------------------------------------------
+# No -f override at all for the cpu field itself: these must hold on chart defaults
+# alone, since setting cpu: null only in this chart's own bundled values.yaml does
+# not reliably survive deepCopy/mergeOverwrite when nothing else overrides that
+# collector (see collectorAlloyBlock's unconditional base fragment).
+check "collectors: alloy-metrics has no cpu limit by default"  'null' '.collectors["alloy-metrics"].alloy.resources.limits.cpu' -f ci/no-pod-logs-values.yaml
+check "collectors: alloy-logs has no cpu limit by default"     'null' '.collectors["alloy-logs"].alloy.resources.limits.cpu' -f ci/app-observability-no-traces-values.yaml
+check "collectors: alloy-receiver has no cpu limit by default" 'null' '.collectors["alloy-receiver"].alloy.resources.limits.cpu' -f ci/app-observability-no-traces-values.yaml
+# A per-collector override can still set a real memory limit alongside the
+# suppressed cpu, without resurrecting it.
+check "collectors: per-collector memory override keeps cpu suppressed" 'null' '.collectors["alloy-metrics"].alloy.resources.limits.cpu' -f ci/no-pod-logs-values.yaml --set 'collectors.alloy-metrics.alloy.resources.limits.memory=3Gi'
+check "collectors: per-collector memory override is applied"          '"3Gi"' '.collectors["alloy-metrics"].alloy.resources.limits.memory' -f ci/no-pod-logs-values.yaml --set 'collectors.alloy-metrics.alloy.resources.limits.memory=3Gi'
+
 # --- destinations ----------------------------------------------------------------
 F=ci/destination-passthrough-values.yaml
 check "dest: extraHeaders forwarded"       '"test"'           '.destinations.gw.extraHeaders["X-Scope-OrgID"]' -f $F
