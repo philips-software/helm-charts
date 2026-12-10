@@ -79,6 +79,15 @@ zitadel:
         Human:
           UserName: {{ .Values.credentials.adminUsername | quote }}
           PasswordChangeRequired: true
+    # Instance features. ZITADEL seeds these from config while the instance is
+    # being CREATED (setup Job, FirstInstance step) and never re-reads them, so
+    # this is for fresh installs only -- an existing instance is switched with
+    # the Admin API (README, "Signing in").
+    DefaultInstance:
+      Features:
+        LoginV2:
+          Required: {{ .Values.loginV2.required }}
+          BaseURI: {{ .Values.loginV2.baseUri | quote }}
 
 # Postgres user password and the FirstInstance admin password travel as
 # env vars sourced from Secrets (not literal values in secretConfig,
@@ -140,6 +149,13 @@ login:
   # (it only renders when this value is unset), rather than fighting
   # cert-manager over the same Secret.
   loginServiceKeySecretName: zitadel-login-service-key
+  # Signing key for the login UI's session cookie: the upstream chart reads it
+  # from this Secret name (key ZITADEL_SESSION_COOKIE_SECRET) and sets it on the
+  # login container. Rendered by templates/credentials-secret.yaml below; an
+  # explicit `login.sessionCookieSecretName` wins (credentials.existingSecret).
+  {{- if or .Values.credentials.sessionCookieSecret .Values.login.sessionCookieSecretName }}
+  sessionCookieSecretName: {{ .Values.login.sessionCookieSecretName | default "zitadel-credentials" | quote }}
+  {{- end }}
   podAdditionalLabels:
     {{- include "zitadel-bootstrap.ownerLabels" . | nindent 4 }}
     app.kubernetes.io/managed-by: {{ include "zitadel-bootstrap.managedBy" . }}

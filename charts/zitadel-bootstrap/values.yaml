@@ -128,10 +128,66 @@ credentials:
   adminUsername: "zitadel-admin"
   # Must satisfy Zitadel's default password policy (upper+lower+digit).
   adminPassword: "changeme-Admin-Password1!"
+  # Signing key for the login UI's own session cookie. Unset, ZITADEL derives one
+  # from its API credential ("ZITADEL_SESSION_COOKIE_SECRET is not set; the
+  # session cookie signing key is derived from the configured API credential",
+  # logged at start-up), so rotating that credential signs every user out of the
+  # login UI. Rendered as key `ZITADEL_SESSION_COOKIE_SECRET` in the same
+  # "zitadel-credentials" Secret as the masterkey and pointed at through the
+  # upstream chart's `login.sessionCookieSecretName`.
+  #
+  # Rotating it on a live install has the same effect: users stay signed in to
+  # ZITADEL itself, but the login UI cookie is invalidated.
+  #
+  # Ignored when existingSecret is true -- add the key to that Secret yourself
+  # and set `login.sessionCookieSecretName` to it.
+  #
+  # -- Login UI session cookie signing key (32+ random bytes, `openssl rand -base64 32`). Empty keeps ZITADEL's derived-key fallback.
+  sessionCookieSecret: ""
 
 # First-instance bootstrap (org + admin user created by the setup Job)
 firstInstance:
   orgName: ZITADEL
+
+# Login UI (v2) as an *instance feature*.
+#
+# The upstream chart already deploys the standalone login UI (`login.enabled`
+# is true by default) and this chart routes /ui/v2/login at it -- but that only
+# makes the pods exist. Which UI an authorization request is actually sent to is
+# decided by the instance feature `LoginV2`, and while it is unset ZITADEL falls
+# back to the deprecated login UI embedded in the API binary for every client
+# that does not opt in per-client (`OIDCClientLoginVersion`), leaving the login
+# pods idle.
+#
+# These values are rendered into `zitadel.configmapConfig.DefaultInstance.
+# Features.LoginV2`, which ZITADEL only reads while CREATING the instance (setup
+# Job, FirstInstance step -- cmd/setup/03.go, which is recorded as done and never
+# re-runs). On an existing instance this has no effect: switch it with the Admin
+# API instead, see the README's "Signing in" section.
+loginV2:
+  # Send every user to the login v2 UI, whatever the application asked for.
+  # `false` plus a baseUri means "apps that opt in (`OIDCClientLoginVersion`) get
+  # v2, the rest keep the login embedded in the API binary".
+  #
+  # -- Require the login v2 UI for every application. Instance feature: only applied while the instance is created.
+  required: true
+  # Must match where the login UI is actually routed: this chart's HTTPRoute
+  # sends /ui/v2/login to the `zitadel-login` Service, and the upstream chart
+  # renders the login container with NEXT_PUBLIC_BASE_PATH=/ui/v2/login.
+  #
+  # -- Base URI the API redirects logins to.
+  baseUri: "/ui/v2/login"
+
+# Login UI wiring that the upstream chart reads from `login.*`.
+login:
+  # Leave empty: when `credentials.sessionCookieSecret` is set, the chart points
+  # this at its own "zitadel-credentials" Secret itself. Set it only for the
+  # `credentials.existingSecret: true` case, where the key lives in the adopted
+  # Secret -- and note that naming a Secret that does not carry the key makes the
+  # login pods fail to start (secretKeyRef with no default).
+  #
+  # -- Existing Secret (key `ZITADEL_SESSION_COOKIE_SECRET`) holding the login UI cookie signing key. Empty = the chart's own `zitadel-credentials`.
+  sessionCookieSecretName: ""
 
 # Availability / resource settings for the two zitadel workloads, forwarded
 # into the upstream chart's valuesObject (replicaCount, resources, and the probe
