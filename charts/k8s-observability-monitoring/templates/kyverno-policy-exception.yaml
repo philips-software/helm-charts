@@ -1,4 +1,18 @@
 {{- if and .Values.kyverno .Values.kyverno.policyException .Values.kyverno.policyException.enabled }}
+{{- $extraNames := list -}}
+{{- if and (index .Values.telemetryServices "node-exporter") (index .Values.telemetryServices "node-exporter" "deploy") }}
+{{- $extraNames = append $extraNames "k8s-monitoring-node-exporter-" }}
+{{- end }}
+{{/*
+Kyverno ships two unrelated admission engines under the same policy name: the legacy
+kyverno.io/v1 ClusterPolicy (rule-based, exempted via a kyverno.io/v2 PolicyException) and the
+newer CEL-based policies.kyverno.io/v1 ValidatingPolicy (exempted via a policies.kyverno.io/v1
+PolicyException with a different schema entirely -- matchConditions, not match.resources). A
+cluster runs one or the other, or is mid-migration between them, and Kyverno harmlessly ignores
+an exception that names a policy kind/engine not present on that cluster. So render both,
+unconditionally, whenever this is enabled -- whichever engine is actually enforcing on a given
+cluster, the matching exception takes effect and the other is a no-op.
+*/}}
 apiVersion: kyverno.io/v2
 kind: PolicyException
 metadata:
@@ -21,7 +35,26 @@ spec:
         - {{ .Release.Namespace }}
         names:
         - k8s-monitoring-alloy-*
-        {{- if and (index .Values.telemetryServices "node-exporter") (index .Values.telemetryServices "node-exporter" "deploy") }}
-        - k8s-monitoring-node-exporter-*
+        {{- range $extraNames }}
+        - {{ . }}*
         {{- end }}
+---
+apiVersion: policies.kyverno.io/v1
+kind: PolicyException
+metadata:
+  name: {{ .Release.Name }}-alloy-exception-cel
+  namespace: {{ .Release.Namespace }}
+  labels:
+    app.kubernetes.io/name: {{ .Release.Name }}
+    app.kubernetes.io/managed-by: {{ .Release.Service }}
+spec:
+  policyRefs:
+  - kind: {{ .Values.kyverno.policyException.cel.policyKind }}
+    name: {{ .Values.kyverno.policyException.cel.policyName }}
+  matchConditions:
+  - name: alloy-pods-in-namespace
+    expression: >-
+      object.metadata.namespace == {{ .Release.Namespace | quote }} &&
+      (object.metadata.name.startsWith("k8s-monitoring-alloy-")
+      {{- range $extraNames }} || object.metadata.name.startsWith({{ . | quote }}){{ end }})
 {{- end }}

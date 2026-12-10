@@ -448,10 +448,20 @@ customAlloy:
     maxAllowed:
       memory: 2Gi
 
-# -- Kyverno PolicyException configuration
+# -- Kyverno PolicyException configuration. Exempts k8s-monitoring-alloy-* pods (and, when
+# telemetryServices.node-exporter.deploy is true, k8s-monitoring-node-exporter-*) from a baseline
+# Pod Security Standards policy -- these pods need hostPath + NET_RAW to tail node logs. Renders
+# both a legacy kyverno.io/v2 PolicyException (for the rule-based kyverno.io/v1 ClusterPolicy
+# engine) and a policies.kyverno.io/v1 PolicyException (for the newer CEL-based ValidatingPolicy
+# engine) side by side, since a cluster may run either engine, or be mid-migration between them.
 kyverno:
   policyException:
     enabled: false
+    # -- Policy/rule names on the legacy kyverno.io/v1 ClusterPolicy engine.
     policyName: "enforce-baseline-pod-security-profile"
     ruleNames:
       - "enforce-baseline-profile"
+    # -- Policy kind/name on the newer CEL-based policies.kyverno.io/v1 ValidatingPolicy engine.
+    cel:
+      policyKind: "ValidatingPolicy"
+      policyName: "enforce-baseline-pod-security-profile"

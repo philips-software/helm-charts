@@ -178,4 +178,43 @@ check_fail "validate: cluster metrics naming a customAlloyOnly destination" \
   'clusterMetrics.destinations names "customOnly", which is a customAlloyOnly destination' \
   -f $F --set clusterMetrics.enabled=true --set 'clusterMetrics.destinations={customOnly}'
 check "validate: unreferenced customAlloyOnly destination is fine" 'false' '.destinations | has("customOnly")' -f $F
+
+### Kyverno PolicyException: legacy + CEL exceptions, rendered by this chart itself (not
+### forwarded to upstream), so checked against the raw `helm template` output rather than
+### the Application's valuesObject.
+check_rendered() {
+  local name="$1" expected="$2" expr="$3"
+  shift 3
+  if ! helm template "$RELEASE_NAME" "$CHART_DIR" -n "$RELEASE_NAMESPACE" "$@" > "$tmp/render.yaml" 2> "$tmp/render.err"; then
+    fail "$name" "render failed: $(tail -n 3 "$tmp/render.err" | tr '\n' ' ')"
+    return
+  fi
+  local got
+  # eval-all re-emits the same collected result once per input document (a yq quirk) --
+  # dedupe since every expression here evaluates to one answer across the whole stream.
+  got="$(yq eval-all "$expr" "$tmp/render.yaml" 2>&1 | sort -u)"
+  if [[ "$got" == "$expected" ]]; then pass "$name"; else fail "$name" "expected $expected, got $got"; fi
+}
+
+F=ci/no-pod-logs-values.yaml
+check_rendered "kyverno: no PolicyException by default" '0' \
+  '[select(.kind == "PolicyException")] | length' -f $F
+check_rendered "kyverno: legacy + CEL exceptions both render when enabled" '2' \
+  '[select(.kind == "PolicyException")] | length' -f $F --set kyverno.policyException.enabled=true
+check_rendered "kyverno: legacy exception uses kyverno.io/v2" 'true' \
+  '[select(.kind == "PolicyException" and .apiVersion == "kyverno.io/v2")] | length == 1' \
+  -f $F --set kyverno.policyException.enabled=true
+check_rendered "kyverno: CEL exception uses policies.kyverno.io/v1" 'true' \
+  '[select(.kind == "PolicyException" and .apiVersion == "policies.kyverno.io/v1")] | length == 1' \
+  -f $F --set kyverno.policyException.enabled=true
+check_rendered "kyverno: CEL exception references the ValidatingPolicy" 'ValidatingPolicy' \
+  '[select(.kind == "PolicyException" and .apiVersion == "policies.kyverno.io/v1")][0].spec.policyRefs[0].kind' \
+  -f $F --set kyverno.policyException.enabled=true
+check_rendered "kyverno: node-exporter name added to both exceptions" 'true' \
+  '[select(.kind == "PolicyException" and .apiVersion == "kyverno.io/v2")][0].spec.match.any[0].resources.names | contains(["k8s-monitoring-node-exporter-*"])' \
+  -f $F --set kyverno.policyException.enabled=true --set telemetryServices.node-exporter.deploy=true
+check_rendered "kyverno: node-exporter name added to CEL match expression" 'true' \
+  '[select(.kind == "PolicyException" and .apiVersion == "policies.kyverno.io/v1")][0].spec.matchConditions[0].expression | test("k8s-monitoring-node-exporter-")' \
+  -f $F --set kyverno.policyException.enabled=true --set telemetryServices.node-exporter.deploy=true
+
 summary

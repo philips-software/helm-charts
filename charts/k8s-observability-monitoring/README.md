@@ -1,6 +1,6 @@
 # k8s-observability-monitoring
 
-![Version: 1.12.0](https://img.shields.io/badge/Version-1.12.0-informational?style=flat-square) ![AppVersion: 4.6.2](https://img.shields.io/badge/AppVersion-4.6.2-informational?style=flat-square)
+![Version: 1.13.0](https://img.shields.io/badge/Version-1.13.0-informational?style=flat-square) ![AppVersion: 4.6.2](https://img.shields.io/badge/AppVersion-4.6.2-informational?style=flat-square)
 
 Helm chart for k8s-observability-monitoring
 
@@ -469,7 +469,9 @@ node memory.
 | hubbleFlowLogs.batchMaxSize | int | `512` | Max OTLP batch size for flows. Hubble flow JSON is large (~4.5 KB/flow); keep batches under the gateway's gRPC receive limit (commonly 4 MB). 512 ~= 2.3 MB. |
 | hubbleFlowLogs.destinations | list | `[]` | Destinations to ship flows to. Empty = reuse the destinations resolved for podLogsViaLoki. |
 | hubbleFlowLogs.exportFilePath | string | `"/var/run/cilium/hubble/events.log"` | Cilium hubble-export-file-path. The chart mounts this file's parent dir read-only, creating it on the node if missing so alloy-logs never waits for Cilium to write its first flow. The file is tailed from its end whenever alloy-logs has no stored position (a new pod), so a rollout does not replay the whole file; flows written while a pod is replaced are not shipped. |
-| kyverno | object | `{"policyException":{"enabled":false,"policyName":"enforce-baseline-pod-security-profile","ruleNames":["enforce-baseline-profile"]}}` | Kyverno PolicyException configuration |
+| kyverno | object | `{"policyException":{"cel":{"policyKind":"ValidatingPolicy","policyName":"enforce-baseline-pod-security-profile"},"enabled":false,"policyName":"enforce-baseline-pod-security-profile","ruleNames":["enforce-baseline-profile"]}}` | Kyverno PolicyException configuration. Exempts k8s-monitoring-alloy-* pods (and, when telemetryServices.node-exporter.deploy is true, k8s-monitoring-node-exporter-*) from a baseline Pod Security Standards policy -- these pods need hostPath + NET_RAW to tail node logs. Renders both a legacy kyverno.io/v2 PolicyException (for the rule-based kyverno.io/v1 ClusterPolicy engine) and a policies.kyverno.io/v1 PolicyException (for the newer CEL-based ValidatingPolicy engine) side by side, since a cluster may run either engine, or be mid-migration between them. |
+| kyverno.policyException.cel | object | `{"policyKind":"ValidatingPolicy","policyName":"enforce-baseline-pod-security-profile"}` | Policy kind/name on the newer CEL-based policies.kyverno.io/v1 ValidatingPolicy engine. |
+| kyverno.policyException.policyName | string | `"enforce-baseline-pod-security-profile"` | Policy/rule names on the legacy kyverno.io/v1 ClusterPolicy engine. |
 | podLogsViaLoki | object | `{"destinations":[],"dropKubeProbe":false,"enabled":true,"excludeNamespaces":[]}` | Pod logs collection via Loki format. Unknown keys are passed through to the upstream podLogsViaLoki feature. Chart-managed: enabled, collector (alloy-logs), extraLogProcessingStages (the chart's stages from dropKubeProbe and excludeNamespaces come first, then yours). Bootstrap-only: dropKubeProbe, excludeNamespaces. |
 | podLogsViaLoki.dropKubeProbe | bool | `false` | Drop kube-probe logs (liveness/readiness probe requests). |
 | podLogsViaLoki.excludeNamespaces | list | `[]` | Namespaces to exclude from log collection. |
