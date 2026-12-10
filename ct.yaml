@@ -30,3 +30,8 @@ excluded-charts:
   - mimir-bootstrap
   - otlp-gateway-bootstrap
   - tempo-bootstrap
+  # Renders argoproj.io/v1alpha1 Application, a CNPG Cluster and cert-manager
+  # Issuer/Certificate; a bare kind cluster has none of those CRDs, so
+  # `ct install` fails with "resource mapping not found" on any PR that touches
+  # it. Same treatment as the bootstrap charts above.
+  - zitadel-bootstrap
