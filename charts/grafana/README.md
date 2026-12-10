@@ -1,6 +1,6 @@
 # grafana
 
-![Version: 0.81.37](https://img.shields.io/badge/Version-0.81.37-informational?style=flat-square)
+![Version: 0.81.39](https://img.shields.io/badge/Version-0.81.39-informational?style=flat-square)
 
 Deploys Grafana to a cluster
 
@@ -189,9 +189,9 @@ Users not in any of these groups will have the 'None' role and no access.
 | grafana.preinstalledPlugins[1].id | string | `"grafana-metricsdrilldown-app"` |  |
 | grafana.preinstalledPlugins[1].version | string | `"3.2.0"` |  |
 | grafana.preinstalledPlugins[2].id | string | `"grafana-exploretraces-app"` |  |
-| grafana.preinstalledPlugins[2].version | string | `"3.2.0"` |  |
+| grafana.preinstalledPlugins[2].version | string | `"3.2.1"` |  |
 | grafana.preinstalledPlugins[3].id | string | `"grafana-pyroscope-app"` |  |
-| grafana.preinstalledPlugins[3].version | string | `"3.2.0"` |  |
+| grafana.preinstalledPlugins[3].version | string | `"3.2.1"` |  |
 | grafana.preinstalledPlugins[4].id | string | `"grafana-advisor-app"` |  |
 | grafana.preinstalledPlugins[4].version | string | `"1.1.4"` |  |
 | grafana.replicas | int | `2` |  |
