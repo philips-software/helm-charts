@@ -59,7 +59,7 @@ spec:
       containers:
         - name: alloy
           # renovate: datasource=docker depName=grafana/alloy
-          image: docker.io/grafana/alloy:v1.22.0
+          image: docker.io/grafana/alloy:v1.22.1
           args:
             - run
             - /etc/alloy/config.alloy
