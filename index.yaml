@@ -8242,6 +8242,15 @@ entries:
     version: 0.0.1
   k8s-observability-monitoring:
   - apiVersion: v2
+    appVersion: 4.6.3
+    created: "2026-12-12T11:02:00.241548371Z"
+    description: Helm chart for k8s-observability-monitoring
+    digest: 5f9aec339443bc126bed1957bfb6b23db23c14a6267a7cea33d21bda0c8a8622
+    name: k8s-observability-monitoring
+    urls:
+    - https://github.com/philips-software/helm-charts/releases/download/k8s-observability-monitoring-1.13.1/k8s-observability-monitoring-1.13.1.tgz
+    version: 1.13.1
+  - apiVersion: v2
     appVersion: 4.6.2
     created: "2026-12-10T10:06:12.091763619Z"
     description: Helm chart for k8s-observability-monitoring
@@ -11871,6 +11880,14 @@ entries:
     version: 0.43.0
   tempo-bootstrap:
   - apiVersion: v2
+    created: "2026-12-12T11:02:00.478206853Z"
+    description: A Helm chart for bootstrapping Tempo
+    digest: 166fc26b89badafddc8e7682d46d22672c0d984d2125bf59d9243a578eaf0db9
+    name: tempo-bootstrap
+    urls:
+    - https://github.com/philips-software/helm-charts/releases/download/tempo-bootstrap-0.46.13/tempo-bootstrap-0.46.13.tgz
+    version: 0.46.13
+  - apiVersion: v2
     created: "2026-12-08T10:59:16.170445944Z"
     description: A Helm chart for bootstrapping Tempo
     digest: 687a98782e185fa73be9616ce12571c685647341a059ed9d7d0409b73523bba6
@@ -12623,4 +12640,4 @@ entries:
     urls:
     - https://github.com/philips-software/helm-charts/releases/download/zitadel-bootstrap-0.1.0/zitadel-bootstrap-0.1.0.tgz
     version: 0.1.0
-generated: "2026-12-10T13:16:55.834006144Z"
+generated: "2026-12-12T11:02:00.479960292Z"
