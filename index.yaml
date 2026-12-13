@@ -3790,6 +3790,15 @@ entries:
     version: 0.2.0
   cloudnative-pg-operator:
   - apiVersion: v2
+    created: "2026-12-13T11:01:55.653712607Z"
+    description: A Helm chart for bootstrapping CloudNativePG operator with Kyverno
+      policies
+    digest: bf58d1d0bf2dd2733f0af9d4a6ff921faa43ba4a2270e7e44668eb9021e4b916
+    name: cloudnative-pg-operator
+    urls:
+    - https://github.com/philips-software/helm-charts/releases/download/cloudnative-pg-operator-0.14.9/cloudnative-pg-operator-0.14.9.tgz
+    version: 0.14.9
+  - apiVersion: v2
     created: "2026-12-02T15:44:06.56007529Z"
     description: A Helm chart for bootstrapping CloudNativePG operator with Kyverno
       policies
@@ -7128,6 +7137,13 @@ entries:
     - https://github.com/philips-software/helm-charts/releases/download/fluent-bit-out-hsdp-0.0.14/fluent-bit-out-hsdp-0.0.14.tgz
     version: 0.0.14
   grafana:
+  - apiVersion: v2
+    created: "2026-12-13T11:01:55.861354685Z"
+    digest: 27d03b8c688ce00aa0c4d932842a7660e3ec964ca132e78027b0bb97de8a656f
+    name: grafana
+    urls:
+    - https://github.com/philips-software/helm-charts/releases/download/grafana-0.81.40/grafana-0.81.40.tgz
+    version: 0.81.40
   - apiVersion: v2
     created: "2026-12-10T13:16:55.832370855Z"
     digest: 6406b9f5c1eee918fc3e3fba9ba773d9c657706770ab6032dbe4e98d61326188
@@ -12657,4 +12673,4 @@ entries:
     urls:
     - https://github.com/philips-software/helm-charts/releases/download/zitadel-bootstrap-0.1.0/zitadel-bootstrap-0.1.0.tgz
     version: 0.1.0
-generated: "2026-12-12T23:02:05.047465934Z"
+generated: "2026-12-13T11:01:56.301594336Z"
