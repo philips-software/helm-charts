@@ -7138,6 +7138,13 @@ entries:
     version: 0.0.14
   grafana:
   - apiVersion: v2
+    created: "2026-12-13T11:02:23.505719672Z"
+    digest: bb7aeaf629969c6ddb7598301d5392b2b2be3122b8beef72795cbf2004150859
+    name: grafana
+    urls:
+    - https://github.com/philips-software/helm-charts/releases/download/grafana-0.81.41/grafana-0.81.41.tgz
+    version: 0.81.41
+  - apiVersion: v2
     created: "2026-12-13T11:01:55.861354685Z"
     digest: 27d03b8c688ce00aa0c4d932842a7660e3ec964ca132e78027b0bb97de8a656f
     name: grafana
@@ -11905,6 +11912,14 @@ entries:
     version: 0.43.0
   tempo-bootstrap:
   - apiVersion: v2
+    created: "2026-12-13T11:02:23.976670716Z"
+    description: A Helm chart for bootstrapping Tempo
+    digest: 7f633afc3e221da5be20f076273a11154271d12657c77b59981b4f6ce963f4e3
+    name: tempo-bootstrap
+    urls:
+    - https://github.com/philips-software/helm-charts/releases/download/tempo-bootstrap-0.46.15/tempo-bootstrap-0.46.15.tgz
+    version: 0.46.15
+  - apiVersion: v2
     created: "2026-12-12T23:02:05.046815211Z"
     description: A Helm chart for bootstrapping Tempo
     digest: 28b4cc3db78229473d6f8f2899feff308701b8b15c1c69bb213ad4b090bdbb0b
@@ -12673,4 +12688,4 @@ entries:
     urls:
     - https://github.com/philips-software/helm-charts/releases/download/zitadel-bootstrap-0.1.0/zitadel-bootstrap-0.1.0.tgz
     version: 0.1.0
-generated: "2026-12-13T11:01:56.301594336Z"
+generated: "2026-12-13T11:02:23.978603683Z"
