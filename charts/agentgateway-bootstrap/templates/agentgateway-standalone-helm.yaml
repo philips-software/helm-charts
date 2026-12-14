@@ -41,6 +41,12 @@ spec:
               {{- if .Values.standaloneTracing.randomSampling }}
               randomSampling: {{ .Values.standaloneTracing.randomSampling }}
               {{- end }}
+              {{- if .Values.standaloneTracing.promptLogging.enabled }}
+              fields:
+                add:
+                  gen_ai.prompt: llm.prompt
+                  gen_ai.completion: 'llm.completion.map(c, {"role":"assistant", "content": c})'
+              {{- end }}
               {{- if or .Values.standaloneTracing.headers .Values.standaloneTracing.authHeaderSecret.name }}
               headers:
                 {{- range $k, $v := .Values.standaloneTracing.headers }}

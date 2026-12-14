@@ -412,6 +412,21 @@ standaloneTracing:
   authHeaderSecret:
     name: ""
     key: "OTLP_AUTH_HEADER"
+  # Includes the LLM request/response payload (prompt + completion) as
+  # gen_ai.prompt/gen_ai.completion span attributes on every exported OTLP
+  # trace (mapped to Langfuse's llm.prompt/llm.completion CEL variables,
+  # populating its trace input/output view). This is a SEPARATE attribute
+  # pipeline from the top-level `promptLogging` flag above: that one only
+  # feeds agentgateway's own Postgres `request_log_payloads` table via
+  # frontendPolicies.accessLog.database.add, it never reaches the OTLP
+  # span exporter - confirmed by reading agentgateway's source
+  # (telemetry/log.rs, telemetry/trc.rs, config.rs): `database_fields` and
+  # the tracer's own `fields` (sourced from config.tracing.fields.add) are
+  # two distinct LoggingFields instances. Off by default for the same
+  # reason as `promptLogging` - duplicates request/response content, this
+  # time at the OTLP trace-receiver end (e.g. Langfuse).
+  promptLogging:
+    enabled: false
 
 # OpenTelemetry Tracing configuration
 tracing:
