@@ -252,6 +252,21 @@ gateway:
   metrics:
     # Chart 18.x adds an unbounded jkroepke/access-log-exporter sidecar by default; keep it off to match prior footprint.
     enabled: false
+  {{- if and .Values.multitenancyEnabled .Values.defaultTenant }}
+  nginxConfig:
+    # Requests without X-Scope-OrgID go to .Values.defaultTenant (opt-in; without it
+    # Loki returns 401 "no org id" for them once auth is enabled). locationSnippet is
+    # rendered into every location, including the ones that set their own
+    # proxy_set_header (e.g. /loki/api/v1/ and the tail endpoints), which would
+    # not inherit a server-level directive.
+    httpSnippet: |
+      map $http_x_scope_orgid $ensured_x_scope_orgid {
+        default $http_x_scope_orgid;
+        ""      {{ .Values.defaultTenant | quote }};
+      }
+    locationSnippet: >-
+      proxy_set_header X-Scope-OrgID $ensured_x_scope_orgid;
+  {{- end }}
 
 chunksCache:
   annotations:

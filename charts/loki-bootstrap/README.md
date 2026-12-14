@@ -1,6 +1,6 @@
 # loki-bootstrap
 
-![Version: 0.47.14](https://img.shields.io/badge/Version-0.47.14-informational?style=flat-square)
+![Version: 0.47.15](https://img.shields.io/badge/Version-0.47.15-informational?style=flat-square)
 
 ## Prerequisites
 
@@ -16,6 +16,7 @@
 | compactor.replicas | int | `1` |  |
 | compactorOrgmapper.package | string | `"ghcr.io/loafoe/compactor-orgmapper"` |  |
 | compactorOrgmapper.tag | string | `"v0.0.2"` |  |
+| defaultTenant | string | `""` | Optional tenant for requests that carry no X-Scope-OrgID header (multitenancyEnabled only). Empty (default): header-less requests are rejected by Loki, as before. When set, the gateway adds `X-Scope-OrgID: <defaultTenant>` to header-less writes and reads. Set it to "fake" (the tenant Loki uses when auth is disabled, where existing data lives) to turn on multitenancy without breaking existing clients, Grafana data sources or data. |
 | distributor.replicas | int | `3` |  |
 | distributor.resources.limits.memory | string | `"2Gi"` |  |
 | distributor.resources.requests.cpu | string | `"250m"` |  |
