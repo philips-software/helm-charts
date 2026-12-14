@@ -1,4 +1,4 @@
 apiVersion: v2
 name: loki-bootstrap
-version: 0.47.15
+version: 0.47.16
 description: A Helm chart for bootstrapping Loki
