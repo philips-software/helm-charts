@@ -10182,6 +10182,14 @@ entries:
     version: 0.1.0
   loki-bootstrap:
   - apiVersion: v2
+    created: "2026-12-14T14:15:01.999544693Z"
+    description: A Helm chart for bootstrapping Loki
+    digest: 21849e8a7a01c1bdf6d5466bf8d834c3ebda24efec5252292fba541e8a46c0b1
+    name: loki-bootstrap
+    urls:
+    - https://github.com/philips-software/helm-charts/releases/download/loki-bootstrap-0.47.17/loki-bootstrap-0.47.17.tgz
+    version: 0.47.17
+  - apiVersion: v2
     created: "2026-12-14T13:43:29.079103378Z"
     description: A Helm chart for bootstrapping Loki
     digest: ced2aaecd310aad877766d6bc55eab7e723ec2870a03e69ee4d4a1563b1069d5
@@ -12738,4 +12746,4 @@ entries:
     urls:
     - https://github.com/philips-software/helm-charts/releases/download/zitadel-bootstrap-0.1.0/zitadel-bootstrap-0.1.0.tgz
     version: 0.1.0
-generated: "2026-12-14T13:43:30.114898928Z"
+generated: "2026-12-14T14:15:02.68572487Z"
