@@ -11912,6 +11912,14 @@ entries:
     version: 0.43.0
   tempo-bootstrap:
   - apiVersion: v2
+    created: "2026-12-14T11:02:15.707400356Z"
+    description: A Helm chart for bootstrapping Tempo
+    digest: d1e7019487469fc2b1a9a7106a88b069a0e9ba3b2afb6f02936fde2eacffb4a2
+    name: tempo-bootstrap
+    urls:
+    - https://github.com/philips-software/helm-charts/releases/download/tempo-bootstrap-0.46.16/tempo-bootstrap-0.46.16.tgz
+    version: 0.46.16
+  - apiVersion: v2
     created: "2026-12-13T11:02:23.976670716Z"
     description: A Helm chart for bootstrapping Tempo
     digest: 7f633afc3e221da5be20f076273a11154271d12657c77b59981b4f6ce963f4e3
@@ -12688,4 +12696,4 @@ entries:
     urls:
     - https://github.com/philips-software/helm-charts/releases/download/zitadel-bootstrap-0.1.0/zitadel-bootstrap-0.1.0.tgz
     version: 0.1.0
-generated: "2026-12-13T11:02:23.978603683Z"
+generated: "2026-12-14T11:02:15.708797258Z"
