@@ -10182,6 +10182,14 @@ entries:
     version: 0.1.0
   loki-bootstrap:
   - apiVersion: v2
+    created: "2026-12-14T12:28:01.311446501Z"
+    description: A Helm chart for bootstrapping Loki
+    digest: b172fef7ff55db4e1ebab736ff5f21c4a7ccab1b8c2fb605c0824b283c9d26ee
+    name: loki-bootstrap
+    urls:
+    - https://github.com/philips-software/helm-charts/releases/download/loki-bootstrap-0.47.15/loki-bootstrap-0.47.15.tgz
+    version: 0.47.15
+  - apiVersion: v2
     created: "2026-12-08T10:59:15.571945505Z"
     description: A Helm chart for bootstrapping Loki
     digest: 4632cb39762bf1a649a9f25ee4ae514baf970e21587dc8d4745df88f484555d0
@@ -10861,6 +10869,14 @@ entries:
     - https://github.com/philips-software/helm-charts/releases/download/masterdata-datasource-0.8.0/masterdata-datasource-0.8.0.tgz
     version: 0.8.0
   mimir-bootstrap:
+  - apiVersion: v2
+    created: "2026-12-14T12:28:01.610588867Z"
+    description: A Helm chart for bootstrapping Mimir
+    digest: 6c4a791420714ed1e68fb383bbc20f3d33f4e60939e11f957f8e5bb431a515b0
+    name: mimir-bootstrap
+    urls:
+    - https://github.com/philips-software/helm-charts/releases/download/mimir-bootstrap-0.69.10/mimir-bootstrap-0.69.10.tgz
+    version: 0.69.10
   - apiVersion: v2
     created: "2026-12-08T10:59:15.918211321Z"
     description: A Helm chart for bootstrapping Mimir
@@ -11912,6 +11928,14 @@ entries:
     version: 0.43.0
   tempo-bootstrap:
   - apiVersion: v2
+    created: "2026-12-14T12:28:01.824505217Z"
+    description: A Helm chart for bootstrapping Tempo
+    digest: 4a309dc2fb77aad5a9e26f07ee40261c01f2b83f705fb6ddb3f7a389d46a0f93
+    name: tempo-bootstrap
+    urls:
+    - https://github.com/philips-software/helm-charts/releases/download/tempo-bootstrap-0.46.17/tempo-bootstrap-0.46.17.tgz
+    version: 0.46.17
+  - apiVersion: v2
     created: "2026-12-14T11:02:15.707400356Z"
     description: A Helm chart for bootstrapping Tempo
     digest: d1e7019487469fc2b1a9a7106a88b069a0e9ba3b2afb6f02936fde2eacffb4a2
@@ -12696,4 +12720,4 @@ entries:
     urls:
     - https://github.com/philips-software/helm-charts/releases/download/zitadel-bootstrap-0.1.0/zitadel-bootstrap-0.1.0.tgz
     version: 0.1.0
-generated: "2026-12-14T11:02:15.708797258Z"
+generated: "2026-12-14T12:28:01.826382846Z"
