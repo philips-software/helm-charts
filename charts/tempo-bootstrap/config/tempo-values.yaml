@@ -206,6 +206,9 @@ minio:
 
 memcached:
   enabled: true
+  # allocatedMemory sets memcached's -m item-cache size; chart default is 1024, which vastly
+  # overran the 150Mi limit below and caused OOMKills. Lowered to match the limit.
+  allocatedMemory: 100
   resources:
     requests:
       cpu: "120m"

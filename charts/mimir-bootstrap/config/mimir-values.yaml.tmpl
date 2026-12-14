@@ -369,6 +369,9 @@ admin-cache:
 chunks-cache:
   enabled: true
   replicas: {{ .Values.chunksCache.replicas }} # large.yaml says 4
+  # allocatedMemory sets memcached's -m item-cache size; must stay under resources.limits.memory
+  # (chart default is 8192, which overran the 128Mi limit below and caused OOMKills).
+  allocatedMemory: 64
   resources:
     requests:
       cpu: 50m
@@ -378,6 +381,9 @@ chunks-cache:
 index-cache:
   enabled: true
   replicas: {{ .Values.indexCache.replicas }} # large.yaml says 4
+  # allocatedMemory sets memcached's -m item-cache size; must stay under resources.limits.memory
+  # (chart default is 2048, which overran the 128Mi limit below and caused OOMKills).
+  allocatedMemory: 64
   resources:
     requests:
       cpu: 50m
@@ -386,7 +392,7 @@ index-cache:
       memory: 128Mi
 metadata-cache:
   enabled: true
-  allocatedMemory: 1024
+  allocatedMemory: 128
   resources:
     requests:
       cpu: 50m
@@ -396,7 +402,7 @@ metadata-cache:
 results-cache:
   enabled: true
   replicas: {{ .Values.resultsCache.replicas }}
-  allocatedMemory: 1024
+  allocatedMemory: 128
   resources:
     requests:
       cpu: 50m
