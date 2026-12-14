@@ -1,6 +1,6 @@
 # loki-bootstrap
 
-![Version: 0.47.14](https://img.shields.io/badge/Version-0.47.14-informational?style=flat-square)
+![Version: 0.47.15](https://img.shields.io/badge/Version-0.47.15-informational?style=flat-square)
 
 ## Prerequisites
 

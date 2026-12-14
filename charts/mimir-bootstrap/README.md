@@ -1,13 +1,13 @@
 # mimir
 
-![Version: 0.69.9](https://img.shields.io/badge/Version-0.69.9-informational?style=flat-square)
+![Version: 0.69.10](https://img.shields.io/badge/Version-0.69.10-informational?style=flat-square)
 
 # Deployment
 
 ## Using helm
 
 ```shell
-helm upgrade --install oci://ghcr.io/philips-software/helm-charts/mimir-bootstrap:0.69.9 -n monitoring
+helm upgrade --install oci://ghcr.io/philips-software/helm-charts/mimir-bootstrap:0.69.10 -n monitoring
 ```
 
 ## Prerequisites
