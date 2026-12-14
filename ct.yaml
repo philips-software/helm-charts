@@ -29,6 +29,11 @@ excluded-charts:
   - masterdata-datasource
   - mimir-bootstrap
   - otlp-gateway-bootstrap
+  # Always renders a cert-manager Certificate (plus VPA and ServiceMonitor by
+  # default) and requires environmentConfig.clusterFqdn/customFqdn; a bare kind
+  # cluster has no cert-manager CRDs, so `ct install` fails on any PR that
+  # touches it. Same treatment as the bootstrap charts above.
+  - otlp-gateway
   - tempo-bootstrap
   # Renders argoproj.io/v1alpha1 Application, a CNPG Cluster and cert-manager
   # Issuer/Certificate; a bare kind cluster has none of those CRDs, so
