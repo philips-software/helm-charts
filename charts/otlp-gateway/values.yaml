@@ -176,6 +176,22 @@ loki:
   enabled: true
   pathPrefix: /v1/logs
   service: loki-gateway.loki-system.svc.cluster.local:80
+  mirror:
+    # important: mirroring requires an image which includes the caddy-mirror plugin
+    # (see caddy.container.image). Mirrored requests never affect the primary request's
+    # outcome: mirror responses are discarded and the client only ever sees loki's response.
+    enabled: false
+    # -- Mirror destination for /v1/logs requests, e.g. a bare host:port
+    # (alloy-otlp-relay.alloy-long-term.svc.cluster.local:4318) or a full URL. The mirror receives the request after the
+    # rewrite to /otlp/v1/logs, i.e. on that path.
+    destination: ""
+    # -- Percentage of requests to mirror (0-100). Omit/empty mirrors 100%.
+    samplePercent: ""
+    # -- Timeout for the mirror request. Caddy default is 5s if left empty.
+    timeout: ""
+    # -- Max request body size forwarded to the mirror. Requests over this size still reach
+    # loki in full; the mirror receives them without a body. Empty uses the plugin default.
+    maxBodySize: ""
 
 tempo:
   enabled: true

@@ -149,6 +149,17 @@
            copy_response 200
         }
         rewrite /otlp/v1/logs
+        {{- if and .Values.loki.mirror .Values.loki.mirror.enabled }}
+        transport mirror {
+          to {{ .Values.loki.mirror.destination }}{{ if .Values.loki.mirror.samplePercent }} {{ .Values.loki.mirror.samplePercent }}{{ end }}
+          {{- if .Values.loki.mirror.timeout }}
+          timeout {{ .Values.loki.mirror.timeout }}
+          {{- end }}
+          {{- if .Values.loki.mirror.maxBodySize }}
+          max_body_size {{ .Values.loki.mirror.maxBodySize }}
+          {{- end }}
+        }
+        {{- end }}
       }
 
       # loki direct access

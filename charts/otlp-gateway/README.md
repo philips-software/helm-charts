@@ -1,6 +1,6 @@
 # otlp-gateway
 
-![Version: 0.63.3](https://img.shields.io/badge/Version-0.63.3-informational?style=flat-square) ![Type: application](https://img.shields.io/badge/Type-application-informational?style=flat-square)
+![Version: 0.63.5](https://img.shields.io/badge/Version-0.63.5-informational?style=flat-square) ![Type: application](https://img.shields.io/badge/Type-application-informational?style=flat-square)
 
 OTLP gateway is a reference implementation which creates a single otlphttp endpoint that proxies Loki, Tempo and Mimir OTLP endpoints
 It supports authentication and authorization using both static and JWT tokens and tokens through the [caddy-token](https://github.com/loafoe/caddy-token) plugin.
@@ -116,7 +116,7 @@ Operator CRDs aren't installed, or add `serviceMonitor.labels` if your Prometheu
 | autoscaling.targetMemoryUtilizationPercentage | int | `80` |  |
 | billing.enabled | bool | `false` |  |
 | billing.tenantMapperUrl | string | `"http://tenant-mapper.starlift-observability.svc.cluster.local"` |  |
-| caddy.container.image | string | `"ghcr.io/loafoe/caddy-token:v1.3.1"` |  |
+| caddy.container.image | string | `"ghcr.io/loafoe/caddy-token:v1.4.0"` |  |
 | caddy.payloadsize.enabled | bool | `false` |  |
 | cors.allowCredentials | bool | `false` |  |
 | cors.allowedHeaders[0] | string | `"Authorization"` |  |
@@ -145,6 +145,11 @@ Operator CRDs aren't installed, or add `serviceMonitor.labels` if your Prometheu
 | log.level | string | `"error"` |  |
 | log.suppressHealthChecks | bool | `true` |  |
 | loki.enabled | bool | `true` |  |
+| loki.mirror.destination | string | `""` | Mirror destination for /v1/logs requests, e.g. a bare host:port (alloy-otlp-relay.alloy-long-term.svc.cluster.local:4318) or a full URL. The mirror receives the request after the rewrite to /otlp/v1/logs, i.e. on that path. |
+| loki.mirror.enabled | bool | `false` |  |
+| loki.mirror.maxBodySize | string | `""` | Max request body size forwarded to the mirror. Requests over this size still reach loki in full; the mirror receives them without a body. Empty uses the plugin default. |
+| loki.mirror.samplePercent | string | `""` | Percentage of requests to mirror (0-100). Omit/empty mirrors 100%. |
+| loki.mirror.timeout | string | `""` | Timeout for the mirror request. Caddy default is 5s if left empty. |
 | loki.pathPrefix | string | `"/v1/logs"` |  |
 | loki.service | string | `"loki-gateway.loki-system.svc.cluster.local:80"` |  |
 | mimir.enabled | bool | `true` |  |
