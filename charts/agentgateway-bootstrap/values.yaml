@@ -468,8 +468,21 @@ monitoring:
   serviceMonitor:
     enabled: true
     interval: 15s
+    scrapeTimeout: 10s
   grafanaDashboard:
     enabled: true
+  # mode: standalone only. The agentgateway-standalone binary always runs
+  # its own built-in Prometheus metrics server (crates/agentgateway/src/
+  # management/metrics_server.rs, "/metrics"+"/stats/prometheus") bound to
+  # this port by default (config.statsAddr/STATS_ADDR upstream) -
+  # independent of both the admin port (ui.service.port, 15000) and the
+  # gateway port (standalone.gatewayPort, 4000). Renders a dedicated
+  # Service + ServiceMonitor for it when monitoring.enabled is true; the
+  # Service alone still renders even with serviceMonitor.enabled: false,
+  # so a cluster using PodMonitors or hand-rolled scraping can still reach
+  # the port by Service name.
+  standalone:
+    port: 15020
 
 # Data plane proxy defaults
 proxy:
