@@ -188,8 +188,18 @@ dex:
     # server-wide skip. Static, operator-provisioned clients are
     # unaffected. Also restricts DCR redirect_uri to https (or http on a
     # loopback address), per RFC 8252 section 8.3.
+    # dip.7 adds a per-client AllowedGroups config.oauth.dex.crossplane.io
+    # field (glob patterns supported) to restrict SSO login to users
+    # carrying at least one matching IdP group, enforced on both the
+    # connector-callback and session/SSO-reuse paths; and HSDP connector
+    # addGroups (always-inject fixed groups) + idpHint (skip the IAM login
+    # page) config.
+    # dip.8 rebases the above onto upstream dex v2.46.1 HEAD (9 small
+    # upstream fixes - asset URLs under a nested issuer path, a proper
+    # Basic challenge on failed Basic auth, Kubernetes storage TLS/retry
+    # fixes - none security-critical); no new fork feature beyond dip.7's.
     # renovate: datasource=docker depName=ghcr.io/philips-forks/dex
-    tag: "v2.46.1-dip.6"
+    tag: "v2.46.1-dip.8"
 
 # Upstream Dex Helm chart configuration
 dexChart:
