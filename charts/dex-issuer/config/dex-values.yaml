@@ -96,6 +96,10 @@ config:
     dcr:
       enable: {{ .Values.dex.dcr.enabled }}
       secret: $DEX_DCR_SECRET
+{{- if .Values.dex.pkce.enforce }}
+    pkce:
+      enforce: true
+{{- end }}
 {{- if .Values.dex.grantTypes }}
     grantTypes:
       {{- toYaml .Values.dex.grantTypes | nindent 6 }}
