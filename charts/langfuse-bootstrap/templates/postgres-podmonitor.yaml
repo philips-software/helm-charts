@@ -1,0 +1,20 @@
+{{- if .Values.database.monitoring.enablePodMonitor }}
+apiVersion: monitoring.coreos.com/v1
+kind: PodMonitor
+metadata:
+  name: {{ include "langfuse-bootstrap.postgresClusterName" . }}-metrics
+  namespace: {{ .Values.namespace }}
+  labels:
+    {{- include "langfuse-bootstrap.labels" . | nindent 4 }}
+    app.kubernetes.io/component: metrics
+spec:
+  # Same selector/port CNPG's own (now-deprecated) monitoring.enablePodMonitor
+  # auto-creates - the postgres-exporter sidecar always runs regardless of
+  # this value, on the "metrics" container port.
+  selector:
+    matchLabels:
+      cnpg.io/cluster: {{ include "langfuse-bootstrap.postgresClusterName" . }}
+      cnpg.io/podRole: instance
+  podMetricsEndpoints:
+    - port: metrics
+{{- end }}
