@@ -41,3 +41,5 @@ spec:
       memory: {{ .Values.database.resources.requests.memory | quote }}
     limits:
       memory: {{ .Values.database.resources.limits.memory | quote }}
+  monitoring:
+    enablePodMonitor: {{ .Values.database.monitoring.enablePodMonitor }}

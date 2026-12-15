@@ -182,6 +182,13 @@ database:
       # manages its own pods directly, not via a Deployment/StatefulSet),
       # so this has no VPA headroom to check against.
       memory: 256Mi
+  monitoring:
+    # CNPG's postgres-exporter sidecar always runs on port 9187/"metrics"
+    # regardless of this flag - it only gates whether CNPG also creates the
+    # PodMonitor needed for anything to actually scrape it. Default true:
+    # same "it's already running, just point something at it" shape as
+    # agentgateway-bootstrap's standalone metrics fix.
+    enablePodMonitor: true
 
 # ClickHouse (rendered by the upstream langfuse chart itself via clickhouse.deploy:
 # true — this chart only sizes it and points auth at our credentials Secret;
