@@ -356,6 +356,10 @@ langfuse:
   # is true, this is ignored - the URL is derived from ingress.httpRoute.host +
   # environmentConfig.clusterFqdn instead (required for SSO's OAuth callback to work).
   nextauthUrl: "http://localhost:3000"
+  # Extra env vars applied to BOTH langfuse-web and langfuse-worker (forwarded
+  # to the upstream langfuse.additionalEnv key, which the upstream chart merges
+  # into every langfuse workload's env list).
+  additionalEnv: []
   # Number of old ReplicaSets to retain for rollback.
   revisionHistoryLimit: 3
   image:

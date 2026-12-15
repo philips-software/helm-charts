@@ -5,6 +5,10 @@ langfuse:
       app.kubernetes.io/managed-by: {{ include "langfuse-bootstrap.managedBy" . }}
   image:
     tag: {{ .Values.langfuse.image.tag | quote }}
+  {{- with .Values.langfuse.additionalEnv }}
+  additionalEnv:
+    {{- toYaml . | nindent 4 }}
+  {{- end }}
   nextauth:
     url: {{ include "langfuse-bootstrap.nextauthUrl" . | quote }}
     secret:
