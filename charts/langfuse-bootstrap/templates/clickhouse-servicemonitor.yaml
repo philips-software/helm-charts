@@ -1,0 +1,22 @@
+{{- if .Values.clickhouse.monitoring.enableServiceMonitor }}
+apiVersion: monitoring.coreos.com/v1
+kind: ServiceMonitor
+metadata:
+  name: langfuse-clickhouse-metrics
+  namespace: {{ .Values.namespace }}
+  labels:
+    {{- include "langfuse-bootstrap.labels" . | nindent 4 }}
+    app.kubernetes.io/component: metrics
+spec:
+  # Matches the upstream langfuse-k8s chart's own generated headless
+  # Service labels (app: langfuse-clickhouse) - that chart hardcodes its
+  # nested ClickHouseCluster's name to "langfuse" via templates/langfuse-helm.yaml's
+  # releaseName, same as this selector assumes.
+  selector:
+    matchLabels:
+      app: langfuse-clickhouse
+      clickhouse.com/cluster: langfuse
+  endpoints:
+    - port: prometheus
+      path: /metrics
+{{- end }}

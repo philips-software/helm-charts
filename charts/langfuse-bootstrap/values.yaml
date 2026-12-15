@@ -256,6 +256,14 @@ clickhouse:
     nodeSelector: {}
     tolerations: []
     affinity: {}
+  monitoring:
+    # ClickHouse always runs its own built-in Prometheus exporter (the
+    # upstream langfuse-k8s chart's generated headless Service already
+    # exposes it, port "prometheus"/9363) - that chart has no ServiceMonitor
+    # of its own, so this is the only thing actually pointing a scraper at
+    # it. Same "already running, just needs something to scrape it" shape as
+    # database.monitoring.enablePodMonitor above.
+    enableServiceMonitor: true
 
 # Self-managed Redis (Valkey) — Langfuse's queue/cache. Deployed directly by this
 # chart rather than toggling the upstream chart's bundled valkey-io/valkey subchart.
