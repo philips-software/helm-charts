@@ -9306,6 +9306,23 @@ entries:
     version: 0.1.0
   langfuse-bootstrap:
   - apiVersion: v2
+    created: "2026-12-15T19:42:53.018808977Z"
+    description: A Helm chart for bootstrapping Langfuse (LLM engineering platform)
+      with CNPG Postgres, self-managed Redis, and S3 (IRSA or static credentials)
+    digest: 6f5621fa6964e2ebf5ef9b08f350775877abf4aa378d263a4f95384ddb71b18e
+    keywords:
+    - langfuse
+    - llm
+    - observability
+    - clickhouse
+    - argocd
+    - bootstrap
+    name: langfuse-bootstrap
+    type: application
+    urls:
+    - https://github.com/philips-software/helm-charts/releases/download/langfuse-bootstrap-0.10.12/langfuse-bootstrap-0.10.12.tgz
+    version: 0.10.12
+  - apiVersion: v2
     created: "2026-12-15T09:56:21.921227656Z"
     description: A Helm chart for bootstrapping Langfuse (LLM engineering platform)
       with CNPG Postgres, self-managed Redis, and S3 (IRSA or static credentials)
@@ -12884,4 +12901,4 @@ entries:
     urls:
     - https://github.com/philips-software/helm-charts/releases/download/zitadel-bootstrap-0.1.0/zitadel-bootstrap-0.1.0.tgz
     version: 0.1.0
-generated: "2026-12-15T13:56:33.826226135Z"
+generated: "2026-12-15T19:42:53.01961497Z"
