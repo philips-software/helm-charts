@@ -1,0 +1,34 @@
+{{- if .Values.clickhouse.monitoring.enablePodMonitor }}
+apiVersion: monitoring.coreos.com/v1
+kind: PodMonitor
+metadata:
+  name: langfuse-clickhouse-metrics
+  namespace: {{ .Values.namespace }}
+  labels:
+    {{- include "langfuse-bootstrap.labels" . | nindent 4 }}
+    app.kubernetes.io/component: metrics
+spec:
+  # PodMonitor, not ServiceMonitor: on dip-ops-tools-euw1 (and likely other
+  # clusters running the same k8s-observability-monitoring bootstrap chart),
+  # Alloy's prometheus.operator.servicemonitors component is pinned to a
+  # hardcoded selector (app.kubernetes.io/name in
+  # [prometheus-node-exporter, otlp-gateway]) - any other ServiceMonitor,
+  # including this one, is silently never scraped even though the object
+  # itself is valid and Accepted. prometheus.operator.podmonitors has no
+  # such restriction, so a PodMonitor against the exact same pods/port
+  # works instead - same approach already used for CNPG's langfuse-db-metrics
+  # PodMonitor in postgres-podmonitor.yaml.
+  #
+  # Matches the upstream langfuse-k8s chart's own generated ClickHouse pod
+  # labels (app: langfuse-clickhouse) - that chart hardcodes its nested
+  # ClickHouseCluster's name to "langfuse" via templates/langfuse-helm.yaml's
+  # releaseName, same as this selector assumes. The "prometheus" port name
+  # is the same named container port the ServiceMonitor used to reference.
+  selector:
+    matchLabels:
+      app: langfuse-clickhouse
+      clickhouse.com/cluster: langfuse
+  podMetricsEndpoints:
+    - port: prometheus
+      path: /metrics
+{{- end }}
