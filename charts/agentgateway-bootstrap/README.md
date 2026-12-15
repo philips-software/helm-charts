@@ -1,6 +1,6 @@
 # agentgateway-bootstrap
 
-![Version: 0.12.12](https://img.shields.io/badge/Version-0.12.12-informational?style=flat-square) ![Type: application](https://img.shields.io/badge/Type-application-informational?style=flat-square)
+![Version: 0.12.14](https://img.shields.io/badge/Version-0.12.14-informational?style=flat-square) ![Type: application](https://img.shields.io/badge/Type-application-informational?style=flat-square)
 
 A Helm chart for bootstrapping agentgateway with Amazon Bedrock support on Kubernetes via ArgoCD Applications.
 
@@ -196,6 +196,8 @@ To actually recover production data with this, either point `database.clusterNam
 | monitoring.grafanaDashboard.enabled | bool | `true` |  |
 | monitoring.serviceMonitor.enabled | bool | `true` |  |
 | monitoring.serviceMonitor.interval | string | `"15s"` |  |
+| monitoring.serviceMonitor.scrapeTimeout | string | `"10s"` |  |
+| monitoring.standalone.port | int | `15020` |  |
 | openrouter.enabled | bool | `true` |  |
 | openrouter.extraModels | list | `[]` |  |
 | openrouter.modelDefaults | object | `{}` |  |
