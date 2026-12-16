@@ -1308,6 +1308,16 @@ entries:
     version: 0.1.0
   alloy-otlp-relay:
   - apiVersion: v2
+    created: "2026-12-16T20:40:43.355414614Z"
+    description: Minimal Alloy instance that receives OTLP metrics, filters by an
+      exact-name allow-list, and forwards to a Mimir gateway with a tenant header
+    digest: 80356542aac4fcf4f55caaf32e05438d89317066f64a57e802631947a48902fc
+    name: alloy-otlp-relay
+    type: application
+    urls:
+    - https://github.com/philips-software/helm-charts/releases/download/alloy-otlp-relay-0.3.4/alloy-otlp-relay-0.3.4.tgz
+    version: 0.3.4
+  - apiVersion: v2
     created: "2026-11-13T14:05:03.401775314Z"
     description: Minimal Alloy instance that receives OTLP metrics, filters by an
       exact-name allow-list, and forwards to a Mimir gateway with a tenant header
@@ -13005,4 +13015,4 @@ entries:
     urls:
     - https://github.com/philips-software/helm-charts/releases/download/zitadel-bootstrap-0.1.0/zitadel-bootstrap-0.1.0.tgz
     version: 0.1.0
-generated: "2026-12-16T20:40:12.370165295Z"
+generated: "2026-12-16T20:40:45.760518777Z"
