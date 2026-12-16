@@ -8388,6 +8388,15 @@ entries:
   k8s-observability-monitoring:
   - apiVersion: v2
     appVersion: 4.6.3
+    created: "2026-12-16T20:40:11.192939694Z"
+    description: Helm chart for k8s-observability-monitoring
+    digest: 94cbb0804d464b15c2c7f4224f26a07ce37229cee9a3d90c823f82713ca3debc
+    name: k8s-observability-monitoring
+    urls:
+    - https://github.com/philips-software/helm-charts/releases/download/k8s-observability-monitoring-1.13.3/k8s-observability-monitoring-1.13.3.tgz
+    version: 1.13.3
+  - apiVersion: v2
+    appVersion: 4.6.3
     created: "2026-12-12T11:02:57.748242446Z"
     description: Helm chart for k8s-observability-monitoring
     digest: 6475708f07fc8078a10529f3ccb5340ca066108d68c6fdd828f8c7e910c2b755
@@ -12996,4 +13005,4 @@ entries:
     urls:
     - https://github.com/philips-software/helm-charts/releases/download/zitadel-bootstrap-0.1.0/zitadel-bootstrap-0.1.0.tgz
     version: 0.1.0
-generated: "2026-12-15T23:02:51.696005425Z"
+generated: "2026-12-16T20:40:12.370165295Z"
