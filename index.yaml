@@ -11154,6 +11154,14 @@ entries:
     version: 0.8.0
   mimir-bootstrap:
   - apiVersion: v2
+    created: "2026-12-17T13:22:14.809234328Z"
+    description: A Helm chart for bootstrapping Mimir
+    digest: 1b1f7a78f7c133cebc46e0c4137826137ed672eb7c70378309145d336f6b2e57
+    name: mimir-bootstrap
+    urls:
+    - https://github.com/philips-software/helm-charts/releases/download/mimir-bootstrap-0.69.11/mimir-bootstrap-0.69.11.tgz
+    version: 0.69.11
+  - apiVersion: v2
     created: "2026-12-14T12:28:01.610588867Z"
     description: A Helm chart for bootstrapping Mimir
     digest: 6c4a791420714ed1e68fb383bbc20f3d33f4e60939e11f957f8e5bb431a515b0
@@ -13022,4 +13030,4 @@ entries:
     urls:
     - https://github.com/philips-software/helm-charts/releases/download/zitadel-bootstrap-0.1.0/zitadel-bootstrap-0.1.0.tgz
     version: 0.1.0
-generated: "2026-12-17T12:04:04.954152021Z"
+generated: "2026-12-17T13:22:15.080865125Z"
