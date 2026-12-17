@@ -147,10 +147,18 @@ autoscaling:
 caddy:
   container:
     # renovate: datasource=docker depName=ghcr.io/loafoe/caddy-token
-    image: ghcr.io/loafoe/caddy-token:v1.4.0
+    image: ghcr.io/loafoe/caddy-token:v1.5.0
   payloadsize:
     # important: the payloadsize requires an image which includes the payloadsize plugin
     enabled: false
+  upstream:
+    # -- How long Caddy keeps an idle keep-alive connection to upstreams (mimir,
+    # loki, tempo, pyroscope, ruler, prometheus) open before closing it. Must be
+    # kept lower than the upstream's own idle timeout (e.g. an OTel collector's
+    # HTTP receiver defaults to 60s), otherwise Caddy can reuse a pooled
+    # connection the instant after the upstream has already closed its end,
+    # surfacing as a 502 with "read: connection reset by peer".
+    keepAlive: 30s
 
 mimir:
   enabled: true

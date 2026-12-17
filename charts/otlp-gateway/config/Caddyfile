@@ -158,6 +158,13 @@
           {{- if .Values.loki.mirror.maxBodySize }}
           max_body_size {{ .Values.loki.mirror.maxBodySize }}
           {{- end }}
+          {{- if .Values.caddy.upstream.keepAlive }}
+          keepalive {{ .Values.caddy.upstream.keepAlive }}
+          {{- end }}
+        }
+        {{- else if .Values.caddy.upstream.keepAlive }}
+        transport http {
+          keepalive {{ .Values.caddy.upstream.keepAlive }}
         }
         {{- end }}
       }
@@ -165,6 +172,11 @@
       # loki direct access
       reverse_proxy /loki/api/v1/push {
         to {{ .Values.loki.service }}
+        {{- if .Values.caddy.upstream.keepAlive }}
+        transport http {
+          keepalive {{ .Values.caddy.upstream.keepAlive }}
+        }
+        {{- end }}
       }
       {{- end }}
 
@@ -182,6 +194,13 @@
           {{- if .Values.mimir.mirror.maxBodySize }}
           max_body_size {{ .Values.mimir.mirror.maxBodySize }}
           {{- end }}
+          {{- if .Values.caddy.upstream.keepAlive }}
+          keepalive {{ .Values.caddy.upstream.keepAlive }}
+          {{- end }}
+        }
+        {{- else if .Values.caddy.upstream.keepAlive }}
+        transport http {
+          keepalive {{ .Values.caddy.upstream.keepAlive }}
         }
         {{- end }}
       }
@@ -190,6 +209,11 @@
       reverse_proxy /mimir/api/v1/push {
         to {{ .Values.mimir.service }}
         rewrite /api/v1/push
+        {{- if .Values.caddy.upstream.keepAlive }}
+        transport http {
+          keepalive {{ .Values.caddy.upstream.keepAlive }}
+        }
+        {{- end }}
       }
       {{- end }}
 
@@ -197,6 +221,11 @@
       # traces
       reverse_proxy {{ .Values.tempo.pathPrefix }} {
         to {{ .Values.tempo.service }}
+        {{- if .Values.caddy.upstream.keepAlive }}
+        transport http {
+          keepalive {{ .Values.caddy.upstream.keepAlive }}
+        }
+        {{- end }}
       }
       {{- end }}
 
@@ -205,18 +234,34 @@
       reverse_proxy {{ .Values.pyroscope.pathPrefix }} {
         to {{ .Values.pyroscope.service }}
         rewrite /ingest
+        {{- if .Values.caddy.upstream.keepAlive }}
+        transport http {
+          keepalive {{ .Values.caddy.upstream.keepAlive }}
+        }
+        {{- end }}
       }
 
       reverse_proxy {{ .Values.pyroscope.pathPrefix }}/push {
         to {{ .Values.pyroscope.service }}
         rewrite /push.v1.PusherService/Push
+        {{- if .Values.caddy.upstream.keepAlive }}
+        transport http {
+          keepalive {{ .Values.caddy.upstream.keepAlive }}
+        }
+        {{- end }}
       }
       {{- end }}
 
       {{- if .Values.ruler.enabled }}
       # ruler
       handle_path {{ .Values.ruler.pathPrefix }}* {
-        reverse_proxy {{ .Values.ruler.service }}
+        reverse_proxy {{ .Values.ruler.service }} {
+          {{- if .Values.caddy.upstream.keepAlive }}
+          transport http {
+            keepalive {{ .Values.caddy.upstream.keepAlive }}
+          }
+          {{- end }}
+        }
       }
       {{- end }}
 
@@ -225,6 +270,11 @@
       reverse_proxy {{ .Values.prometheus.pathPrefix }} {
         to {{ .Values.prometheus.service }}
         rewrite /api/v1/otlp/v1/metrics
+        {{- if .Values.caddy.upstream.keepAlive }}
+        transport http {
+          keepalive {{ .Values.caddy.upstream.keepAlive }}
+        }
+        {{- end }}
       }
       {{- end }}
   }

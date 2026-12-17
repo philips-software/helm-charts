@@ -74,6 +74,30 @@ mimir:
     samplePercent: 100
 ```
 
+### Upstream keep-alive idle timeout
+
+`caddy.upstream.keepAlive` (default `30s`) bounds how long Caddy keeps an idle
+keep-alive connection to the Loki/Mimir/Tempo/pyroscope/ruler/prometheus
+upstreams open before closing it, on every `reverse_proxy` directive
+(including the mirror transport's primary connection, via `caddy-mirror`
+`v0.1.3`+). It must stay below the upstream's own idle-connection timeout —
+many servers, including OTel collector HTTP receivers, default to around a
+minute — otherwise Caddy can reuse a pooled connection the instant after the
+upstream has already closed its end, which otherwise surfaces as a rare,
+self-healing 502 with `read: connection reset by peer`. Set to `""` to fall
+back to Caddy's own default (`2m`).
+
+### SPIFFE identity retry at startup
+
+`caddy-token` `v1.5.0`+ retries the initial SPIFFE Workload API JWT bundle
+fetch (used by `authn.spiffe.enabled`) for up to a minute instead of failing
+Caddy's startup outright. Right after a pod starts — especially right after
+a config change rolls all replicas at once — the SPIRE agent's registration
+entry for `otlp-gateway`'s SPIFFE ID can take a few seconds to propagate;
+without the retry, Caddy exited with `PermissionDenied: no identity issued`
+and relied on Kubernetes restarting the container to pick up the
+by-then-issued identity.
+
 ### Per-tenant metrics
 
 `caddy.container.image` v1.3.0 adds per-tenant activity metrics to
