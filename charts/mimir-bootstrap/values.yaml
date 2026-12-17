@@ -246,6 +246,16 @@ chunksCache:
 indexCache:
   # -- Number of index-cache replicas
   replicas: 2
+  # -- Memory (in MB) memcached is allowed to use for cached items (-m flag).
+  # Must stay safely under resources.limits.memory or memcached will be OOMKilled
+  # once the cache fills, regardless of this setting.
+  allocatedMemory: 64
+  resources:
+    requests:
+      cpu: 50m
+      memory: 64Mi
+    limits:
+      memory: 128Mi
 
 # Results-cache (memcached) configuration
 resultsCache:

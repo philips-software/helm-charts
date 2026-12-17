@@ -383,13 +383,9 @@ index-cache:
   replicas: {{ .Values.indexCache.replicas }} # large.yaml says 4
   # allocatedMemory sets memcached's -m item-cache size; must stay under resources.limits.memory
   # (chart default is 2048, which overran the 128Mi limit below and caused OOMKills).
-  allocatedMemory: 64
+  allocatedMemory: {{ .Values.indexCache.allocatedMemory }}
   resources:
-    requests:
-      cpu: 50m
-      memory: 64Mi
-    limits:
-      memory: 128Mi
+{{ .Values.indexCache.resources | toYaml | indent 4 }}
 metadata-cache:
   enabled: true
   allocatedMemory: 128

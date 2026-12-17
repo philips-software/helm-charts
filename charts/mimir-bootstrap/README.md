@@ -1,13 +1,13 @@
 # mimir
 
-![Version: 0.69.9](https://img.shields.io/badge/Version-0.69.9-informational?style=flat-square)
+![Version: 0.69.11](https://img.shields.io/badge/Version-0.69.11-informational?style=flat-square)
 
 # Deployment
 
 ## Using helm
 
 ```shell
-helm upgrade --install oci://ghcr.io/philips-software/helm-charts/mimir-bootstrap:0.69.9 -n monitoring
+helm upgrade --install oci://ghcr.io/philips-software/helm-charts/mimir-bootstrap:0.69.11 -n monitoring
 ```
 
 ## Prerequisites
@@ -37,7 +37,11 @@ helm upgrade --install oci://ghcr.io/philips-software/helm-charts/mimir-bootstra
 | environmentConfig.resourcePrefix | string | `""` |  |
 | existingBucketName | string | `""` |  |
 | gateway.replicas | int | `3` | Number of gateway replicas |
+| indexCache.allocatedMemory | int | `64` | Memory (in MB) memcached is allowed to use for cached items (-m flag). Must stay safely under resources.limits.memory or memcached will be OOMKilled once the cache fills, regardless of this setting. |
 | indexCache.replicas | int | `2` | Number of index-cache replicas |
+| indexCache.resources.limits.memory | string | `"128Mi"` |  |
+| indexCache.resources.requests.cpu | string | `"50m"` |  |
+| indexCache.resources.requests.memory | string | `"64Mi"` |  |
 | ingester.persistentVolume.size | string | `"100Gi"` | Size of the persistent volume for each ingester replica |
 | ingester.replicas | int | `9` | Number of ingester replicas |
 | ingester.replicationFactor | int | `3` | Replication factor for ingested data. RF=3 (default): Data replicated to 3 zones, can survive 2 zone failures. RF=2: Data replicated to 2 zones, saves ~33% ingester memory but less durable. |
