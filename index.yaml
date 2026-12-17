@@ -7263,6 +7263,13 @@ entries:
     version: 0.0.14
   grafana:
   - apiVersion: v2
+    created: "2026-12-17T12:04:03.570958137Z"
+    digest: d350440d1afd5b699edd44b0159868461c19e0aeb7f9c2c0b767720ba40f47e1
+    name: grafana
+    urls:
+    - https://github.com/philips-software/helm-charts/releases/download/grafana-0.81.43/grafana-0.81.43.tgz
+    version: 0.81.43
+  - apiVersion: v2
     created: "2026-12-15T23:02:50.767504918Z"
     digest: c499c2eef74c0c40b671ee9dcd6a0c4357ba2126049e4c9cd5fd83fb195261ec
     name: grafana
@@ -13015,4 +13022,4 @@ entries:
     urls:
     - https://github.com/philips-software/helm-charts/releases/download/zitadel-bootstrap-0.1.0/zitadel-bootstrap-0.1.0.tgz
     version: 0.1.0
-generated: "2026-12-16T20:40:45.760518777Z"
+generated: "2026-12-17T12:04:04.954152021Z"
