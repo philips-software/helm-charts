@@ -1,6 +1,6 @@
 # otlp-gateway
 
-![Version: 0.64.0](https://img.shields.io/badge/Version-0.64.0-informational?style=flat-square) ![Type: application](https://img.shields.io/badge/Type-application-informational?style=flat-square)
+![Version: 0.64.1](https://img.shields.io/badge/Version-0.64.1-informational?style=flat-square) ![Type: application](https://img.shields.io/badge/Type-application-informational?style=flat-square)
 
 OTLP gateway is a reference implementation which creates a single otlphttp endpoint that proxies Loki, Tempo and Mimir OTLP endpoints
 It supports authentication and authorization using both static and JWT tokens and tokens through the [caddy-token](https://github.com/loafoe/caddy-token) plugin.
@@ -140,7 +140,7 @@ Operator CRDs aren't installed, or add `serviceMonitor.labels` if your Prometheu
 | autoscaling.targetMemoryUtilizationPercentage | int | `80` |  |
 | billing.enabled | bool | `false` |  |
 | billing.tenantMapperUrl | string | `"http://tenant-mapper.starlift-observability.svc.cluster.local"` |  |
-| caddy.container.image | string | `"ghcr.io/loafoe/caddy-token:v1.5.0"` |  |
+| caddy.container.image | string | `"ghcr.io/loafoe/caddy-token:v1.5.1"` |  |
 | caddy.payloadsize.enabled | bool | `false` |  |
 | caddy.upstream.keepAlive | string | `"30s"` | How long Caddy keeps an idle keep-alive connection to upstreams (mimir, loki, tempo, pyroscope, ruler, prometheus) open before closing it. Must be kept lower than the upstream's own idle timeout (e.g. an OTel collector's HTTP receiver defaults to 60s), otherwise Caddy can reuse a pooled connection the instant after the upstream has already closed its end, surfacing as a 502 with "read: connection reset by peer". |
 | cors.allowCredentials | bool | `false` |  |
