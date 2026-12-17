@@ -264,6 +264,7 @@ grafana.ini:
     allow_sign_up: true
     allow_assign_grafana_admin: true
     enabled: true
+    use_pkce: true
     name: OpenID Connect
     scopes: openid profile email groups offline_access
     role_attribute_path: {{ .Values.grafana.ssoRoleAttributePath | quote }}
