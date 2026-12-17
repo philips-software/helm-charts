@@ -11547,6 +11547,16 @@ entries:
     version: 0.37.0
   otlp-gateway:
   - apiVersion: v2
+    created: "2026-12-17T15:29:48.956024189Z"
+    description: A Helm chart for Kubernetes to deploy an OTLP gateway with authentication
+      and authorization
+    digest: 41184099888a47df2419734cd807c5284d45847993ffa1fc11b13480441e30f4
+    name: otlp-gateway
+    type: application
+    urls:
+    - https://github.com/philips-software/helm-charts/releases/download/otlp-gateway-0.64.1/otlp-gateway-0.64.1.tgz
+    version: 0.64.1
+  - apiVersion: v2
     created: "2026-12-17T14:56:32.813759936Z"
     description: A Helm chart for Kubernetes to deploy an OTLP gateway with authentication
       and authorization
@@ -13040,4 +13050,4 @@ entries:
     urls:
     - https://github.com/philips-software/helm-charts/releases/download/zitadel-bootstrap-0.1.0/zitadel-bootstrap-0.1.0.tgz
     version: 0.1.0
-generated: "2026-12-17T14:56:32.815453647Z"
+generated: "2026-12-17T15:29:48.957199561Z"
