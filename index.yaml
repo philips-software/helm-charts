@@ -1382,6 +1382,29 @@ entries:
   centcom-satellite:
   - apiVersion: v2
     appVersion: v0.129.0
+    created: "2026-12-18T20:59:56.188366866Z"
+    description: A lightweight Kubernetes helper service for webhook-triggered cluster
+      operations
+    digest: a2567530d0ff440f369fa90da03269d01e24421dc7ddf14b4bf9901dcae91811
+    home: https://github.com/loafoe/centcom-satellite
+    keywords:
+    - kubernetes
+    - pvc
+    - resize
+    - spire
+    - spiffe
+    maintainers:
+    - email: andy.lo-a-foe@philips.com
+      name: Andy Lo-A-Foe
+    name: centcom-satellite
+    sources:
+    - https://github.com/loafoe/centcom-satellite
+    type: application
+    urls:
+    - https://github.com/philips-software/helm-charts/releases/download/centcom-satellite-0.82.0/centcom-satellite-0.82.0.tgz
+    version: 0.82.0
+  - apiVersion: v2
+    appVersion: v0.129.0
     created: "2026-12-03T08:19:39.697473478Z"
     description: A lightweight Kubernetes helper service for webhook-triggered cluster
       operations
@@ -13075,4 +13098,4 @@ entries:
     urls:
     - https://github.com/philips-software/helm-charts/releases/download/zitadel-bootstrap-0.1.0/zitadel-bootstrap-0.1.0.tgz
     version: 0.1.0
-generated: "2026-12-18T07:13:22.580605101Z"
+generated: "2026-12-18T20:59:57.070376852Z"
