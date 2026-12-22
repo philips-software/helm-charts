@@ -103,4 +103,4 @@ volumeSnapshotPruner:
   retentionDays: 14
   schedule: "45 3 * * *"
   # renovate: datasource=docker depName=alpine/k8s
-  image: "alpine/k8s:1.37.4"
+  image: "alpine/k8s:1.38.0"

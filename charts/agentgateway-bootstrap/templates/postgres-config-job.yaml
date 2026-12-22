@@ -91,7 +91,7 @@ spec:
       containers:
         - name: wire-database-url
           # renovate: datasource=docker depName=alpine/k8s
-          image: alpine/k8s:1.37.4
+          image: alpine/k8s:1.38.0
           imagePullPolicy: IfNotPresent
           securityContext:
             allowPrivilegeEscalation: false
