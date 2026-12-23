@@ -6965,6 +6965,30 @@ entries:
     version: 0.1.0
   fluent-bit-out-hsdp:
   - apiVersion: v2
+    created: "2026-12-23T23:02:14.160672352Z"
+    dependencies:
+    - name: fluent-bit
+      repository: https://fluent.github.io/helm-charts
+      version: 0.59.1
+    description: Installs the Fluentbit HSP out plugin.
+    digest: 3ff870be748913f80182d678779c005d02205cfe943f76820d20c9b46153f8d3
+    home: https://github.com/philips-software/fluent-bit-out-hsdp
+    icon: https://fluentbit.io/images/logo.svg
+    keywords:
+    - logging
+    - fluent-bit
+    - fluentd
+    - hsdp
+    maintainers:
+    - email: andy.loafoe@gmail.com
+      name: loafoe
+    name: fluent-bit-out-hsdp
+    sources:
+    - https://github.com/philips-software/fluent-bit-out-hsdp/
+    urls:
+    - https://github.com/philips-software/helm-charts/releases/download/fluent-bit-out-hsdp-0.14.5/fluent-bit-out-hsdp-0.14.5.tgz
+    version: 0.14.5
+  - apiVersion: v2
     created: "2026-12-01T23:02:41.772251089Z"
     dependencies:
     - name: fluent-bit
@@ -12282,6 +12306,14 @@ entries:
     version: 0.43.0
   tempo-bootstrap:
   - apiVersion: v2
+    created: "2026-12-23T23:02:14.931575153Z"
+    description: A Helm chart for bootstrapping Tempo
+    digest: e6b35138039bc1abe49a19a640c13e00260dabd05d7497ecdd3bbf8a014b1261
+    name: tempo-bootstrap
+    urls:
+    - https://github.com/philips-software/helm-charts/releases/download/tempo-bootstrap-0.46.22/tempo-bootstrap-0.46.22.tgz
+    version: 0.46.22
+  - apiVersion: v2
     created: "2026-12-19T11:02:17.735234494Z"
     description: A Helm chart for bootstrapping Tempo
     digest: 0a6707dca162442b6e8e3748bc04d3cfee4aee83d33b79af488e4c0a862c71ec
@@ -13106,4 +13138,4 @@ entries:
     urls:
     - https://github.com/philips-software/helm-charts/releases/download/zitadel-bootstrap-0.1.0/zitadel-bootstrap-0.1.0.tgz
     version: 0.1.0
-generated: "2026-12-19T11:02:17.736848306Z"
+generated: "2026-12-23T23:02:14.932907172Z"
