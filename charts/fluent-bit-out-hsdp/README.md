@@ -2,7 +2,7 @@
 
 <!-- This README.md is generated. Please edit README.md.gotmpl -->
 
-![Version: 0.14.2](https://img.shields.io/badge/Version-0.14.2-informational?style=flat-square)
+![Version: 0.14.5](https://img.shields.io/badge/Version-0.14.5-informational?style=flat-square)
 
 Installs the Fluentbit HSP out plugin.
 
@@ -50,7 +50,7 @@ helm-docs -g charts/go-hello-world
 
 | Repository | Name | Version |
 |------------|------|---------|
-| https://fluent.github.io/helm-charts | fluent-bit | 0.58.3 |
+| https://fluent.github.io/helm-charts | fluent-bit | 0.59.1 |
 
 ## Values
 
