@@ -142,7 +142,7 @@ harvester:
   image:
     repository: docker.io/alpine/k8s
     # renovate: datasource=docker depName=alpine/k8s
-    tag: "1.37.4"
+    tag: "1.38.0"
     pullPolicy: IfNotPresent
   serviceAccount:
     name: hsp-addons-harvester
@@ -200,7 +200,7 @@ statefulSetImmutableReconciler:
   appFilter: []
   image:
     # renovate: datasource=docker depName=alpine/k8s
-    tag: "1.37.4"
+    tag: "1.38.0"
 
 # Alerts for Argo CD Applications that have stopped converging.
 #
