@@ -86,6 +86,13 @@ grafana:
     requests:
       cpu: 10m
       memory: 16Mi
+  # Grafana server image, overriding the upstream chart's appVersion.
+  image:
+    # renovate: datasource=docker depName=grafana/grafana
+    tag: "13.3.4"
+  # Grafana SQL expressions. Disabled because of CVE-2026-142621 (memory corruption
+  # and possible RCE by any Viewer). Only enable on Grafana >= 13.3.4.
+  sqlExpressionsEnabled: false
   # List of Grafana plugins to install
   # Examples:
   # - yesoreyeram-infinity-datasource  # Install from plugin catalog
