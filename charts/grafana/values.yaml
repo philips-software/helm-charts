@@ -86,6 +86,9 @@ grafana:
     requests:
       cpu: 10m
       memory: 16Mi
+  # Grafana SQL expressions. Disabled because of CVE-2026-142621 (memory corruption
+  # and possible RCE by any Viewer). Only enable on Grafana >= 13.3.4.
+  sqlExpressionsEnabled: false
   # List of Grafana plugins to install
   # Examples:
   # - yesoreyeram-infinity-datasource  # Install from plugin catalog
