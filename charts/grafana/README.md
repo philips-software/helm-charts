@@ -179,6 +179,7 @@ Users not in any of these groups will have the 'None' role and no access.
 | grafana.httpRoute.host | string | `"gf"` |  |
 | grafana.httpRoute.sharedGatewayName | string | `"platform"` |  |
 | grafana.httpRoute.sharedGatewayNamespace | string | `"kube-system"` |  |
+| grafana.image.tag | string | `"13.3.4"` |  |
 | grafana.ingress.enabled | bool | `false` |  |
 | grafana.ingress.host | string | `"gf"` |  |
 | grafana.ingress.ingressClassName | string | `"nginx"` |  |

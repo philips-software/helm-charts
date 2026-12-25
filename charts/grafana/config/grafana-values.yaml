@@ -1,4 +1,6 @@
 replicas: {{ .Values.grafana.replicas }}
+image:
+  tag: {{ .Values.grafana.image.tag | quote }}
 labels:
   {{- include "grafana.ownerLabels" . | nindent 2 }}
   app.kubernetes.io/managed-by: {{ include "grafana.managedBy" . }}
