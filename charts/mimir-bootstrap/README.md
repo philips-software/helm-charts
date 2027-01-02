@@ -1,13 +1,13 @@
 # mimir
 
-![Version: 0.69.11](https://img.shields.io/badge/Version-0.69.11-informational?style=flat-square)
+![Version: 0.69.12](https://img.shields.io/badge/Version-0.69.12-informational?style=flat-square)
 
 # Deployment
 
 ## Using helm
 
 ```shell
-helm upgrade --install oci://ghcr.io/philips-software/helm-charts/mimir-bootstrap:0.69.11 -n monitoring
+helm upgrade --install oci://ghcr.io/philips-software/helm-charts/mimir-bootstrap:0.69.12 -n monitoring
 ```
 
 ## Prerequisites
@@ -65,7 +65,7 @@ helm upgrade --install oci://ghcr.io/philips-software/helm-charts/mimir-bootstra
 | limits.maxGlobalExemplarsPerUser | int | `0` |  |
 | limits.maxLabelNamesPerSeries | int | `35` |  |
 | limits.outOfOrderTimeWindow | string | `"30m"` |  |
-| mimirChart.version | string | `"6.2.3"` |  |
+| mimirChart.version | string | `"6.2.4"` |  |
 | mimirProvider.alertmanagerUri | string | `"http://mimir-gateway.mimir-system.svc.cluster.local"` |  |
 | mimirProvider.credentials.authType | string | `"basic"` |  |
 | mimirProvider.credentials.passwordKey | string | `"password"` |  |
